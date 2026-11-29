@@ -1,4 +1,4 @@
-name: SafeLink CI Pipeline
+name: HerSafeLink CI Pipeline
 
 on:
   push:

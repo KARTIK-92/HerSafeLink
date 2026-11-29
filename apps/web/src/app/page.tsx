@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   Shield, ShieldCheck, HeartHandshake, MapPin, Radio, Bell, ArrowRight,
   Lock, PhoneCall, AlertTriangle, CheckCircle2, ChevronDown,
@@ -45,15 +46,15 @@ export default function HomePage() {
 
   const faqs = [
     {
-      q: "Does SafeLink replace police or official 112 emergency services?",
-      a: "No. SafeLink is designed to complement official emergency services, never replace them. In any life-threatening crisis, calling 112 is always the priority. However, police and ambulances can take 10 to 20 minutes to reach you through city traffic. SafeLink mobilizes background-checked, verified community volunteers within 1 km who can arrive in 2 to 4 minutes to provide immediate human presence and deterrence while official help is on the way."
+      q: "Does HerSafeLink replace police or official 112 emergency services?",
+      a: "No. HerSafeLink is designed to complement official emergency services, never replace them. In any life-threatening crisis, calling 112 is always the priority. However, police and ambulances can take 10 to 20 minutes to reach you through city traffic. HerSafeLink mobilizes background-checked, verified community volunteers within 1 km who can arrive in 2 to 4 minutes to provide immediate human presence and deterrence while official help is on the way."
     },
     {
-      q: "How does SafeLink protect women from stalkers or malicious volunteers?",
-      a: "SafeLink enforces a strict Zero-Trust privacy model. First, volunteers never see a woman's name, profile photo, or coordinates on their initial lock screen—they only see an approximate distance (e.g. '~280m away'). Second, only users who complete Government ID Vetting (DigiLocker / Aadhaar verification) and Biometric Facial Liveness checks are eligible to respond. Third, dispatches are capped at a maximum of 3 responders to prevent crowd convergence. Finally, every incident is cryptographically signed and logged for law enforcement."
+      q: "How does HerSafeLink protect women from stalkers or malicious volunteers?",
+      a: "HerSafeLink enforces a strict Zero-Trust privacy model. First, volunteers never see a woman's name, profile photo, or coordinates on their initial lock screen—they only see an approximate distance (e.g. '~280m away'). Second, only users who complete Government ID Vetting (DigiLocker / Aadhaar verification) and Biometric Facial Liveness checks are eligible to respond. Third, dispatches are capped at a maximum of 3 responders to prevent crowd convergence. Finally, every incident is cryptographically signed and logged for law enforcement."
     },
     {
-      q: "Does SafeLink track my GPS location 24/7 in the background?",
+      q: "Does HerSafeLink track my GPS location 24/7 in the background?",
       a: "Never. Under India's Digital Personal Data Protection (DPDP) Act 2023, continuous background tracking of women is strictly forbidden. Location capture activates strictly and exclusively when you hold the SOS button for 1.5 seconds. The moment you tap 'Cancel Emergency' or the incident concludes, all location streaming halts and access tokens are cryptographically revoked."
     },
     {
@@ -81,17 +82,7 @@ export default function HomePage() {
       {/* Main Header / Navigation */}
       <header className="sticky top-0 z-50 w-full border-b border-neutral-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-900 text-white shadow-sm">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-base font-bold tracking-tight text-neutral-950">SafeLink</span>
-              <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-neutral-400 -mt-0.5">
-                Rapid Safety Protocol
-              </span>
-            </div>
-          </Link>
+          <BrandLogo subtitle="Rapid Safety Protocol" />
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-neutral-600">
@@ -142,7 +133,7 @@ export default function HomePage() {
               {/* Editorial Subtitle */}
               <p className="text-base sm:text-lg text-neutral-600 leading-relaxed font-normal max-w-2xl">
                 When official emergency assistance is minutes away, a verified person nearby can arrive in seconds.
-                SafeLink pairs instant encrypted family tracking with 1 km PostGIS community volunteer dispatch.
+                HerSafeLink pairs instant encrypted family tracking with 1 km PostGIS community volunteer dispatch.
               </p>
 
               {/* Action Buttons */}
@@ -258,7 +249,7 @@ export default function HomePage() {
                       <p className="text-xs text-neutral-600 leading-relaxed">
                         {sosActive
                           ? "Your high-precision GPS coordinates are now streaming to registered family members and vetted responders within 1,000 meters. Emergency helpline 112 is armed."
-                          : "To prevent accidental triggers in bags or pockets, SafeLink requires a deliberate 1.5-second hold with haptic confirmation before triggering the incident."}
+                          : "To prevent accidental triggers in bags or pockets, HerSafeLink requires a deliberate 1.5-second hold with haptic confirmation before triggering the incident."}
                       </p>
 
                       <div className="space-y-2 pt-2 text-xs">
@@ -457,7 +448,7 @@ export default function HomePage() {
                       <p className="text-xs text-neutral-600 leading-relaxed">
                         Emergency contacts receive an SMS and WhatsApp message with a secure link:
                         <code className="block mt-1 font-mono text-[11px] bg-neutral-100 p-1.5 rounded text-neutral-800">
-                          https://safelink.vercel.app/t/sec-48192a7f...
+                          https://hersafelink.vercel.app/t/sec-48192a7f...
                         </code>
                         Opening this link renders real-time coordinates, battery level, accuracy radius, and direct contact buttons.
                       </p>
@@ -523,7 +514,7 @@ export default function HomePage() {
               </h2>
               <p className="text-neutral-600 text-sm leading-relaxed">
                 Official emergency assistance takes time to navigate city traffic. Family members may be kilometers away.
-                SafeLink connects the woman in distress with verified responders standing just hundreds of meters away.
+                HerSafeLink connects the woman in distress with verified responders standing just hundreds of meters away.
               </p>
             </div>
 
@@ -551,10 +542,10 @@ export default function HomePage() {
                 </ul>
               </div>
 
-              {/* The SafeLink Protocol */}
+              {/* The HerSafeLink Protocol */}
               <div className="rounded-2xl border border-neutral-900 bg-neutral-950 text-white p-8 space-y-6 shadow-md">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">The SafeLink Solution</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">The HerSafeLink Solution</span>
                   <Zap className="h-5 w-5 text-emerald-400" />
                 </div>
                 <h3 className="text-xl font-bold text-white">Verified Proximity Assistance</h3>
@@ -601,7 +592,7 @@ export default function HomePage() {
                 </div>
                 <h3 className="text-lg font-bold text-neutral-950">Zero 24/7 Background Tracking</h3>
                 <p className="text-xs text-neutral-600 leading-relaxed">
-                  We believe location privacy is sacred. Women on SafeLink are never tracked continuously. The GPS hardware engine remains completely dormant until an active emergency is intentionally triggered.
+                  We believe location privacy is sacred. Women on HerSafeLink are never tracked continuously. The GPS hardware engine remains completely dormant until an active emergency is intentionally triggered.
                 </p>
               </div>
 
@@ -643,7 +634,7 @@ export default function HomePage() {
                 </h2>
                 <p className="text-neutral-600 text-sm leading-relaxed">
                   Anyone aged 18 or above of any gender can register as a verified volunteer responder.
-                  SafeLink is designed for community safety: shopkeepers, evening walkers, students, and neighbors willing to offer presence and assistance.
+                  HerSafeLink is designed for community safety: shopkeepers, evening walkers, students, and neighbors willing to offer presence and assistance.
                 </p>
 
                 <div className="space-y-3 text-xs text-neutral-700">
@@ -694,7 +685,7 @@ export default function HomePage() {
                     </div>
                   </div>
                   <p className="text-[11px] text-neutral-500 italic">
-                    *Verification guarantees that every active responder on SafeLink has an accountable, authenticated identity.
+                    *Verification guarantees that every active responder on HerSafeLink has an accountable, authenticated identity.
                   </p>
                 </div>
               </div>
@@ -715,7 +706,7 @@ export default function HomePage() {
                 Engineered for India&apos;s DPDP Act 2023.
               </h2>
               <p className="text-neutral-600 text-sm leading-relaxed">
-                SafeLink complies with all provisions of the Digital Personal Data Protection Act.
+                HerSafeLink complies with all provisions of the Digital Personal Data Protection Act.
                 Your data is stored in India, strictly minimized, and completely under your control.
               </p>
             </div>
@@ -766,7 +757,7 @@ export default function HomePage() {
                 Native Release Builds
               </span>
               <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                Download the SafeLink Mobile Apps.
+                Download the HerSafeLink Mobile Apps.
               </h2>
               <p className="text-neutral-400 text-sm leading-relaxed">
                 Install our official Android APK packages directly from this website. No third-party app store accounts required.
@@ -781,7 +772,7 @@ export default function HomePage() {
                     <Shield className="h-3.5 w-3.5 text-rose-400" />
                     For Women • Distress Protection
                   </div>
-                  <h3 className="text-lg font-bold text-white">SafeLink Women SOS App</h3>
+                  <h3 className="text-lg font-bold text-white">HerSafeLink Women SOS App</h3>
                   <p className="text-xs text-neutral-400 leading-relaxed">
                     Minimal, battery-efficient, single-screen emergency activation. Zero tracking in standby. Includes 1.5s haptic button and 112 speed-dial.
                   </p>
@@ -790,8 +781,8 @@ export default function HomePage() {
 
                 <div>
                   <a
-                    href="/downloads/safelink-women.apk"
-                    download="SafeLink-Women-v1.0.0.apk"
+                    href="/downloads/hersafelink-women.apk"
+                    download="HerSafeLink-Women-v1.0.0.apk"
                     className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-white py-3 text-xs font-bold text-neutral-950 hover:bg-neutral-100 transition-colors"
                   >
                     <Download className="h-4 w-4" />
@@ -807,17 +798,17 @@ export default function HomePage() {
                     <Users className="h-3.5 w-3.5 text-emerald-400" />
                     For Verified Community Responders
                   </div>
-                  <h3 className="text-lg font-bold text-white">SafeLink Volunteer Responder App</h3>
+                  <h3 className="text-lg font-bold text-white">HerSafeLink Volunteer Responder App</h3>
                   <p className="text-xs text-neutral-400 leading-relaxed">
-                    Receive 1 km proximity distress pings with zero lock-screen PII. Includes on-duty toggle and turn-by-turn routing upon acceptance.
+                    Receive 1 km proximity distress pings with zero lock-screen PII. Always-ready radar with notification bar alerts and turn-by-turn routing upon acceptance.
                   </p>
                   <p className="text-[11px] font-mono text-neutral-500">Version 1.0.0 • Android 8.0+ • APK Release</p>
                 </div>
 
                 <div>
                   <a
-                    href="/downloads/safelink-volunteer.apk"
-                    download="SafeLink-Volunteer-v1.0.0.apk"
+                    href="/downloads/hersafelink-volunteer.apk"
+                    download="HerSafeLink-Volunteer-v1.0.0.apk"
                     className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-neutral-800 py-3 text-xs font-bold text-white hover:bg-neutral-700 transition-colors border border-neutral-700"
                   >
                     <Download className="h-4 w-4" />
@@ -878,12 +869,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-neutral-200">
             {/* Brand column */}
             <div className="space-y-3 md:col-span-1">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-950 text-white">
-                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                </div>
-                <span className="font-bold text-neutral-950 text-sm">SafeLink</span>
-              </div>
+              <BrandLogo href="/" size={28} />
               <p className="text-xs text-neutral-500 leading-relaxed">
                 A rapid emergency response & nearby community assistance platform. Designed for safety in India.
               </p>
@@ -936,7 +922,7 @@ export default function HomePage() {
           </div>
 
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
-            <p>© 2026 SafeLink Platform. Licensed under Apache 2.0. Built for human protection.</p>
+            <p>© 2026 HerSafeLink Platform. Licensed under Apache 2.0. Built for human protection.</p>
             <p>Volunteers augment, not replace, official 112 emergency services.</p>
           </div>
         </div>

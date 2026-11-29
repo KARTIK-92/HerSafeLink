@@ -1,6 +1,6 @@
-# SafeLink — Security Architecture & Threat Mitigations
+# HerSafeLink — Security Architecture & Threat Mitigations
 
-Security is the primary engineering imperative for SafeLink. This document outlines the cryptographic controls, threat models, and architectural safeguards enforced across the stack.
+Security is the primary engineering imperative for HerSafeLink. This document outlines the cryptographic controls, threat models, and architectural safeguards enforced across the stack.
 
 ---
 

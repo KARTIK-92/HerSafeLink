@@ -95,20 +95,13 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvasCream,
       appBar: AppBar(
-        title: Row(
+        title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppColors.midnightNavy,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.shield_rounded, size: 18, color: AppColors.brandTeal),
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'SafeLink',
+            HerSafeLinkLogo(size: 30, borderRadius: 8, showShadow: false),
+            SizedBox(width: 10),
+            Text(
+              'HerSafeLink',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.midnightNavy),
             ),
           ],

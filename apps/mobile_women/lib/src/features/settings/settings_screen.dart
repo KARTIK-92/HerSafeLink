@@ -209,7 +209,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'SafeLink Member',
+                            'HerSafeLink Member',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

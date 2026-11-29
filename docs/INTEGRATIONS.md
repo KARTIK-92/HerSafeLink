@@ -1,6 +1,6 @@
-# SafeLink — External Provider Integrations Guide
+# HerSafeLink — External Provider Integrations Guide
 
-SafeLink uses an abstract adapter architecture (`Provider Pattern`) allowing seamless switching between local Mock adapters for offline development and certified production third-party vendors.
+HerSafeLink uses an abstract adapter architecture (`Provider Pattern`) allowing seamless switching between local Mock adapters for offline development and certified production third-party vendors.
 
 ---
 
@@ -33,7 +33,7 @@ Located in `apps/api/app/services/notification_provider.py`.
 ### A. SMS Gateway (MSG91 / Twilio)
 - **Indian DLT Compliance**: Requires registered Principal Entity ID (PE ID) and Template ID from Telecom Operators (Jio/Airtel/Vodafone).
 - Sample Template:
-  > `[SafeLink] EMERGENCY ALERT: {#var#} has activated SOS at {#var#}. Live location link: {#var#} . Please act immediately.`
+  > `[HerSafeLink] EMERGENCY ALERT: {#var#} has activated SOS at {#var#}. Live location link: {#var#} . Please act immediately.`
 
 ### B. WhatsApp Business API (Meta)
 - Requires Meta Business Manager approval and verified WhatsApp Business Account (WABA).

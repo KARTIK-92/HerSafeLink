@@ -1,8 +1,8 @@
-# SafeLink — Women's Safety & Rapid Emergency Response Platform
+# HerSafeLink — Women's Safety & Rapid Emergency Response Platform
 
 > **"Help Should Never Be Too Far Away."**
 
-SafeLink is a full-stack, enterprise-grade emergency response ecosystem designed to bridge the critical gap between an emergency distress call and human arrival. By pairing instant emergency contact notification with privacy-preserving, PostGIS-powered nearby volunteer dispatch, SafeLink mobilizes verified community assistance while emergency services (112) and family members are on their way.
+HerSafeLink is a full-stack, enterprise-grade emergency response ecosystem designed to bridge the critical gap between an emergency distress call and human arrival. By pairing instant emergency contact notification with privacy-preserving, PostGIS-powered nearby volunteer dispatch, HerSafeLink mobilizes verified community assistance while emergency services (112) and family members are on their way.
 
 ---
 
@@ -18,7 +18,7 @@ SafeLink is a full-stack, enterprise-grade emergency response ecosystem designed
                                                          |
                                                          v
                                     +--------------------+--------------------+
-                                    |     SafeLink Emergency Engine (API)     |
+                                    |     HerSafeLink Emergency Engine (API)     |
                                     |  - Generates 256-bit ephemeral token    |
                                     |  - Concurrency & duplicate check        |
                                     +---------+--------------------+----------+
@@ -30,7 +30,7 @@ SafeLink is a full-stack, enterprise-grade emergency response ecosystem designed
 +------------------------+-----------------------+              +------------------------+-----------------------+
 |        Emergency Contacts (Max 3)              |              |     Verified Volunteers Proximity Search      |
 |  - SMS, WhatsApp & Email Alerts                |              |  - Haversine / PostGIS Query (1 km radius)     |
-|  - Ephemeral Link: https://safelink.org/t/:tok |              |  - Zero victim PII / Zero raw coordinates     |
+|  - Ephemeral Link: https://hersafelink.org/t/:tok |              |  - Zero victim PII / Zero raw coordinates     |
 |  - Live map, coordinates & CALL 112 button     |              |  - Push alert: "Assistance needed ~250m away"  |
 +------------------------------------------------+              +------------------------+-----------------------+
                                                                                          |
@@ -55,7 +55,7 @@ Run `python apps/api/scripts/seed_dev_data.py` to seed these ready-to-test accou
 | :--- | :--- | :--- | :--- | :--- |
 | **Woman** | Priya Sharma | `+919888800001`<br>`priya.sos@example.com` | `WomanPassword123#` | Verified account, 2 Emergency Contacts configured (Mother & Friend), SOS ready. |
 | **Volunteer** | Rajesh Nair | `+919888800002`<br>`rajesh.vol@example.com` | `VolPassword123#` | Verified responder, Two-Wheeler, First-Aid trained, **AVAILABLE**, location set ~200m from MG Road. |
-| **Administrator** | SecOps Admin | `+919888800003`<br>`admin@safelink.gov.in` | `AdminPassword123#` | Full administrative privileges, abuse moderation, account review. |
+| **Administrator** | SecOps Admin | `+919888800003`<br>`admin@hersafelink.org` | `AdminPassword123#` | Full administrative privileges, abuse moderation, account review. |
 
 ---
 
@@ -227,7 +227,7 @@ Generates 14 static pages and the `/t/[token]` dynamic ephemeral tracking route 
 
 ## 🚀 100% Free Production Deployment (Zero Server Cost)
 
-SafeLink is engineered to run completely **free of cost** using generous, production-ready cloud free tiers:
+HerSafeLink is engineered to run completely **free of cost** using generous, production-ready cloud free tiers:
 
 | Component | Free Tier Provider | Limits / Free Allowance | Setup Effort |
 | :--- | :--- | :--- | :--- |

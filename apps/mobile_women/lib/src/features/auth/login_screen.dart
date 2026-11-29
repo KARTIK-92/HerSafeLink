@@ -49,32 +49,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // SafeLink Brand Emblem
-                Center(
-                  child: Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: AppColors.midnightNavy,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.midnightNavy.withOpacity(0.2),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.shield_rounded,
-                      size: 40,
-                      color: AppColors.brandTeal,
-                    ),
-                  ),
+                // HerSafeLink Brand Emblem
+                const Center(
+                  child: HerSafeLinkLogo(size: 72, borderRadius: 20),
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'SafeLink',
+                  'HerSafeLink',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 28,

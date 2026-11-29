@@ -20,7 +20,7 @@ class SafeLinkVolunteerApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: 'SafeLink Responder',
+      title: 'HerSafeLink Responder',
       theme: SafeLinkVolunteerTheme.lightTheme,
       debugShowCheckedModeBanner: false,
       routerConfig: router,

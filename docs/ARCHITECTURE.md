@@ -1,6 +1,6 @@
-# SafeLink — System Architecture & Data Flow
+# HerSafeLink — System Architecture & Data Flow
 
-SafeLink is an enterprise-grade women's safety and rapid emergency response platform designed to minimize the critical window between distress detection and on-scene human assistance.
+HerSafeLink is an enterprise-grade women's safety and rapid emergency response platform designed to minimize the critical window between distress detection and on-scene human assistance.
 
 ---
 
@@ -67,7 +67,7 @@ The platform consists of three connected application tiers and a high-performanc
          │
          ├──► [Emergency Contacts Notification Worker]
          │        ├── Look up up to 3 verified emergency contacts
-         │        ├── Format secure URL: https://safelink.app/t/{opaque_token}
+         │        ├── Format secure URL: https://hersafelink.app/t/{opaque_token}
          │        └── Dispatch SMS, WhatsApp, & Email in parallel (non-blocking)
          │
          ├──► [Volunteer Proximity Discovery Worker (PostGIS)]

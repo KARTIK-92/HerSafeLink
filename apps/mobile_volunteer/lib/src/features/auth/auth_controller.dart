@@ -93,7 +93,7 @@ class AuthController extends StateNotifier<AuthState> {
       if (role != null && role != 'volunteer') {
         state = state.copyWith(
           isLoading: false,
-          errorMessage: 'Access restricted to registered volunteers. If you are seeking emergency protection, please use the SafeLink Emergency app.',
+          errorMessage: 'Access restricted to registered volunteers. If you are seeking emergency protection, please use the HerSafeLink Emergency app.',
         );
         return false;
       }

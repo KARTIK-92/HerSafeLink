@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>SafeLink Responder</string>
+	<string>HerSafeLink Responder</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>SafeLink Responder</string>
+	<string>HerSafeLink Responder</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -27,9 +27,9 @@
 	
 	<!-- Privacy - Location Descriptions -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>SafeLink Responder checks your location while marked AVAILABLE to determine if someone nearby requires rapid assistance.</string>
+	<string>HerSafeLink Responder checks your location while marked AVAILABLE to determine if someone nearby requires rapid assistance.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>SafeLink Responder checks your location in the background while AVAILABLE to alert you to emergency incidents within 1 km.</string>
+	<string>HerSafeLink Responder checks your location in the background while AVAILABLE to alert you to emergency incidents within 1 km.</string>
 	
 	<!-- Background Modes for Emergency Navigation and Alerts -->
 	<key>UIBackgroundModes</key>

@@ -2,17 +2,14 @@ import React from "react";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft, Lock } from "lucide-react";
 
+import { BrandLogo } from "@/components/BrandLogo";
+
 export default function PrivacyPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="border-b border-border bg-white py-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-navyDark text-white">
-              <ShieldCheck className="h-5 w-5 text-brand-tealLight" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-foreground">SafeLink</span>
-          </Link>
+          <BrandLogo />
           <Link href="/" className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-foreground">
             <ArrowLeft className="h-4 w-4" />
             Back to Home
@@ -32,7 +29,7 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-base font-bold text-foreground">1. Privacy by Architecture (Zero 24/7 Tracking)</h2>
             <p>
-              SafeLink does not engage in round-the-clock continuous tracking of women. Geolocation coordinates are gathered strictly when a distress incident is initiated by the user through the hold-to-activate emergency button. Coordinate collection ceases immediately upon cancellation or resolution.
+              HerSafeLink does not engage in round-the-clock continuous tracking of women. Geolocation coordinates are gathered strictly when a distress incident is initiated by the user through the hold-to-activate emergency button. Coordinate collection ceases immediately upon cancellation or resolution.
             </p>
           </section>
 
@@ -68,8 +65,8 @@ export default function PrivacyPage() {
             <h2 className="text-base font-bold text-foreground">6. Data Protection Officer (DPO) Contact</h2>
             <p>
               For grievances, inquiries, or statutory rights requests, please contact our Data Protection Officer at:{" "}
-              <a href="mailto:dpo@safelink.local" className="text-brand-teal font-medium hover:underline">
-                dpo@safelink.local
+              <a href="mailto:dpo@hersafelink.org" className="text-brand-teal font-medium hover:underline">
+                dpo@hersafelink.org
               </a>.
             </p>
           </section>

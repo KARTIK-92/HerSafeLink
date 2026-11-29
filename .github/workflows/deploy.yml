@@ -1,4 +1,4 @@
-name: SafeLink Deployment Pipeline
+name: HerSafeLink Deployment Pipeline
 
 on:
   release:
@@ -39,7 +39,7 @@ jobs:
           context: ./apps/api
           file: ./apps/api/Dockerfile
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ghcr.io/${{ github.repository }}/safelink-api:latest
+          tags: ghcr.io/${{ github.repository }}/hersafelink-api:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

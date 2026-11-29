@@ -1,6 +1,6 @@
-# SafeLink — Deployment Guide
+# HerSafeLink — Deployment Guide
 
-SafeLink services are decoupled for independent scaling and resilient high-availability hosting.
+HerSafeLink services are decoupled for independent scaling and resilient high-availability hosting.
 
 ---
 

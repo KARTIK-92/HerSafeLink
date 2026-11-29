@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useRouter } from "next/navigation";
 import {
   ShieldCheck, AlertCircle, CheckCircle2, UserPlus, Trash2,
@@ -196,7 +197,7 @@ export default function WomenDashboardPage() {
       <div className="flex min-h-screen items-center justify-center bg-surface-50">
         <div className="flex items-center gap-3 text-surface-600 text-sm font-medium">
           <RefreshCw className="h-4 w-4 animate-spin text-surface-900" />
-          Loading SafeLink Command Portal...
+          Loading HerSafeLink Command Portal...
         </div>
       </div>
     );
@@ -208,12 +209,7 @@ export default function WomenDashboardPage() {
       <header className="border-b border-surface-200 bg-white sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-surface-950 text-white">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
-              <span className="text-base font-semibold tracking-tight text-surface-950">SafeLink</span>
-            </Link>
+            <BrandLogo size={28} />
             <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-surface-100 px-2.5 py-0.5 text-xs font-medium text-surface-700">
               Women&apos;s Safety Portal
             </span>
@@ -265,7 +261,7 @@ export default function WomenDashboardPage() {
               Rapid SOS Dispatch & Encrypted Radar Active
             </p>
             <p className="text-xs text-surface-500 max-w-2xl leading-relaxed">
-              When triggered from your mobile device, SafeLink instantly dispatches verified community volunteers within 1 km, dials Emergency 112, and sends tamper-proof live tracking links to your registered emergency contacts.
+              When triggered from your mobile device, HerSafeLink instantly dispatches verified community volunteers within 1 km, dials Emergency 112, and sends tamper-proof live tracking links to your registered emergency contacts.
             </p>
           </div>
 

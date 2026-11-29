@@ -1,8 +1,8 @@
 {
-  "name": "safelink-monorepo",
+  "name": "hersafelink-monorepo",
   "version": "1.0.0",
   "private": true,
-  "description": "SafeLink Women's Safety & Rapid Emergency Response Platform",
+  "description": "HerSafeLink Women's Safety & Rapid Emergency Response Platform",
   "scripts": {
     "web:dev": "npm --prefix apps/web run dev",
     "web:build": "npm --prefix apps/web run build",
@@ -24,6 +24,6 @@
     "nextjs",
     "flutter"
   ],
-  "author": "SafeLink Engineering",
+  "author": "HerSafeLink Engineering",
   "license": "UNLICENSED"
 }

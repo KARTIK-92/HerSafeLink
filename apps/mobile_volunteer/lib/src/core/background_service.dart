@@ -24,7 +24,7 @@ class VolunteerBackgroundService {
         autoStartOnBoot: false,
         isForegroundMode: true,
         notificationChannelId: NotificationService.radarChannelId,
-        initialNotificationTitle: 'SafeLink Responder Active',
+        initialNotificationTitle: 'HerSafeLink Responder Active',
         initialNotificationContent: 'Listening for nearby emergency alerts',
         foregroundServiceNotificationId: 888,
         foregroundServiceTypes: [AndroidForegroundType.dataSync],

@@ -1,6 +1,6 @@
-# SafeLink — Database Schema & Data Dictionary
+# HerSafeLink — Database Schema & Data Dictionary
 
-SafeLink utilizes PostgreSQL 16 with the PostGIS 3.4 spatial extension to provide high-precision geolocation indexing and low-latency geospatial proximity queries.
+HerSafeLink utilizes PostgreSQL 16 with the PostGIS 3.4 spatial extension to provide high-precision geolocation indexing and low-latency geospatial proximity queries.
 
 ---
 

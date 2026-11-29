@@ -85,7 +85,7 @@ async def create_emergency_contact(
     notifier = get_notification_provider()
     welcome_msg = (
         f"[{settings.BRAND_NAME}] Notice: You have been designated as a trusted emergency contact by "
-        f"{current_user.profile.full_legal_name if current_user.profile else 'a SafeLink member'}. "
+        f"{current_user.profile.full_legal_name if current_user.profile else 'a HerSafeLink member'}. "
         f"In an active SOS, you will receive real-time location alerts. To opt out, reply STOP."
     )
     if "sms" in payload.preferred_channels:

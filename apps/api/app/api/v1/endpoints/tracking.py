@@ -102,7 +102,7 @@ async def get_live_tracking_data(
     responders_count = resp_res.scalar() or 0
 
     # 5. Masked name display
-    name_display = "SafeLink Member"
+    name_display = "HerSafeLink Member"
     if incident.woman and incident.woman.profile and incident.woman.profile.full_legal_name:
         parts = incident.woman.profile.full_legal_name.strip().split()
         if len(parts) >= 2:

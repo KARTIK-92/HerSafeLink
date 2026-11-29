@@ -57,7 +57,7 @@ class ActiveResponseScreen extends ConsumerWidget {
     final victimName =
         (active['victim_display_name'] as String?)?.isNotEmpty == true
             ? active['victim_display_name'] as String
-            : 'SafeLink Member';
+            : 'HerSafeLink Member';
     final address = (active['address_snapshot'] as String?)?.isNotEmpty == true
         ? active['address_snapshot'] as String
         : 'Emergency Location';

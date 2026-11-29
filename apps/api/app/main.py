@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=f"{settings.APP_NAME} — Women's Safety & Rapid Emergency Response API",
-    description="Mission-critical REST and Real-Time Gateway powering SafeLink Web and Mobile Applications.",
+    description="Mission-critical REST and Real-Time Gateway powering HerSafeLink Web and Mobile Applications.",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -126,12 +126,16 @@ async def public_live_tracking_page(token: str):
 </head>
 <body>
   <div class="topbar">
-    <div class="badge"><span class="dot" id="status-dot"></span><span id="status-title">LIVE EMERGENCY TRACKING</span></div>
+    <div class="badge">
+      <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="16" fill="#0B1221"/><path d="M26.5 48C19.2 43 16.5 35.8 16.5 27.5V21.5L32 14.5L39.5 18" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M47.5 22.5V28C47.5 37.5 42.8 45 33.8 50.2" stroke="#2DD4BF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="31.5" r="4.2" fill="#FB7185"/></svg>
+      <span class="dot" id="status-dot"></span>
+      <span id="status-title">{safe_brand.upper()} • LIVE TRACKING</span>
+    </div>
     <a class="call-btn" href="tel:112">Call 112</a>
   </div>
   <div class="wrap" id="main-content">
     <div class="card">
-      <h2 id="member-name">Connecting to SafeLink Telemetry...</h2>
+      <h2 id="member-name">Connecting to {safe_brand} Telemetry...</h2>
       <p class="muted" id="status-msg">Refreshing GPS location every 4 seconds automatically.</p>
       <div class="stat-row">
         <div class="stat">
@@ -167,7 +171,7 @@ async def public_live_tracking_page(token: str):
         const lat = Number(data.last_latitude || 0);
         const lon = Number(data.last_longitude || 0);
         const acc = Math.round(Number(data.accuracy_meters || 10));
-        document.getElementById("member-name").textContent = (data.woman_name_initial || "SafeLink Member") + " — Live Distress Alert";
+        document.getElementById("member-name").textContent = (data.woman_name_initial || "HerSafeLink Member") + " — Live Distress Alert";
         document.getElementById("status-msg").textContent = "Last updated: " + new Date().toLocaleTimeString();
         document.getElementById("coord-box").textContent = lat.toFixed(5) + ", " + lon.toFixed(5);
         document.getElementById("acc-box").textContent = "Accuracy +/-" + acc + "m";

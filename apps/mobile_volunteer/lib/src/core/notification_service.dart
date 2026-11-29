@@ -25,8 +25,8 @@ class NotificationService {
       // Quiet low-importance channel for ongoing background radar service
       const radarChannel = AndroidNotificationChannel(
         radarChannelId,
-        'SafeLink Radar Background Service',
-        description: 'Keeps SafeLink alert listener active for nearby SOS signals.',
+        'HerSafeLink Radar Background Service',
+        description: 'Keeps HerSafeLink alert listener active for nearby SOS signals.',
         importance: Importance.low,
         playSound: false,
         enableVibration: false,
@@ -107,7 +107,7 @@ class NotificationService {
     await _plugin.show(
       notifId == 888 ? 889 : notifId,
       'EMERGENCY SOS (~${distanceMeters}m away)',
-      'Someone needs immediate help near $locationNote. Tap to open and accept or decline.',
+      'Someone needs immediate help near $locationNote. Tap to open HerSafeLink Responder and accept or decline.',
       details,
     );
   }

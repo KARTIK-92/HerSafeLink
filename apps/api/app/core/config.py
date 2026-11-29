@@ -14,8 +14,8 @@ class Settings(BaseSettings):
     # General
     ENVIRONMENT: str = "development"
     TESTING: bool = False
-    APP_NAME: str = "SafeLink"
-    BRAND_NAME: str = "SafeLink"
+    APP_NAME: str = "HerSafeLink"
+    BRAND_NAME: str = "HerSafeLink"
     DEBUG: bool = True
     API_V1_STR: str = "/api/v1"
     
@@ -68,7 +68,7 @@ class Settings(BaseSettings):
     # External APIs (100% Free Tiers Supported)
     # Email: Resend Free Tier (3,000 emails/month free forever)
     RESEND_API_KEY: Optional[str] = None
-    EMAIL_FROM: str = "SafeLink Alerts <onboarding@resend.dev>"
+    EMAIL_FROM: str = "HerSafeLink Alerts <onboarding@resend.dev>"
 
     # Email: Alternative SMTP (e.g. Brevo 300/day free or Gmail App Password)
     SMTP_HOST: Optional[str] = None

@@ -7,6 +7,7 @@ import {
   AlertCircle, CheckCircle2, RefreshCw
 } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function ForgotPasswordPage() {
   const [destination, setDestination] = useState<string>("");
@@ -93,12 +94,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900">
       <header className="border-b border-neutral-200 bg-white py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-950 text-white shadow-sm">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            </div>
-            <span className="text-base font-bold tracking-tight text-neutral-950">SafeLink</span>
-          </Link>
+          <BrandLogo />
           <Link href="/login" className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-neutral-950">
             <ArrowLeft className="h-3.5 w-3.5" />
             Return to Login

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ShieldCheck, ArrowRight, ArrowLeft, CheckCircle2,
@@ -34,7 +35,7 @@ interface RegisterFormData {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-neutral-50 flex items-center justify-center p-8 text-xs text-neutral-500">Loading SafeLink Registration...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-neutral-50 flex items-center justify-center p-8 text-xs text-neutral-500">Loading HerSafeLink Registration...</div>}>
       <RegisterContent />
     </Suspense>
   );
@@ -123,7 +124,7 @@ function RegisterContent() {
     const birthYear = new Date(formData.dateOfBirth).getFullYear();
     const currentYear = new Date().getFullYear();
     if (currentYear - birthYear < 18) {
-      setError("SafeLink requires members to be at least 18 years of age.");
+      setError("HerSafeLink requires members to be at least 18 years of age.");
       return;
     }
     if (!formData.addressLine1.trim() || !formData.city.trim() || !formData.state.trim() || !formData.pinCode.trim()) {
@@ -330,12 +331,7 @@ function RegisterContent() {
       {/* Top Header */}
       <header className="border-b border-neutral-200 bg-white py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-950 text-white shadow-sm">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            </div>
-            <span className="text-base font-bold tracking-tight text-neutral-950">SafeLink</span>
-          </Link>
+          <BrandLogo />
           <div className="text-xs text-neutral-500">
             Already registered?{" "}
             <Link href="/login" className="font-semibold text-neutral-950 hover:underline">
@@ -380,7 +376,7 @@ function RegisterContent() {
                   Select Your Account Role
                 </h2>
                 <p className="text-xs text-neutral-500 leading-relaxed max-w-md mx-auto">
-                  SafeLink maintains strict cryptographic distinction between emergency distress beneficiaries and community volunteer responders.
+                  HerSafeLink maintains strict cryptographic distinction between emergency distress beneficiaries and community volunteer responders.
                 </p>
               </div>
 
@@ -910,7 +906,7 @@ function RegisterContent() {
                       <Link href="/terms" target="_blank" className="font-semibold text-neutral-950 underline">
                         Terms of Service
                       </Link>{" "}
-                      and acknowledge that SafeLink operates under the{" "}
+                      and acknowledge that HerSafeLink operates under the{" "}
                       <Link href="/privacy" target="_blank" className="font-semibold text-neutral-950 underline">
                         DPDP Act 2023 Privacy Policy
                       </Link>

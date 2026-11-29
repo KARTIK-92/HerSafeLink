@@ -7,6 +7,7 @@ import {
   ShieldCheck, Lock, ArrowRight, AlertCircle, RefreshCw, KeyRound, Mail, Smartphone
 } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -75,7 +76,7 @@ export default function LoginPage() {
     try {
       const payload: any = {
         identifier: identifier.trim(),
-        device_info: "SafeLink Web Portal",
+        device_info: "HerSafeLink Web Portal",
       };
       if (authMode === "password") {
         payload.password = password;
@@ -117,12 +118,7 @@ export default function LoginPage() {
       {/* Top Header */}
       <header className="border-b border-neutral-200 bg-white py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-950 text-white shadow-sm">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            </div>
-            <span className="text-base font-bold tracking-tight text-neutral-950">SafeLink</span>
-          </Link>
+          <BrandLogo />
           <div className="text-xs text-neutral-500">
             Don&apos;t have an account?{" "}
             <Link href="/register" className="font-semibold text-neutral-950 hover:underline">
@@ -137,7 +133,7 @@ export default function LoginPage() {
         <div className="rounded-2xl border border-neutral-200 bg-white p-7 sm:p-9 shadow-sm space-y-6">
           <div className="space-y-1.5 text-center">
             <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
-              Sign In to SafeLink
+              Sign In to HerSafeLink
             </h1>
             <p className="text-xs text-neutral-500 leading-relaxed">
               Access your emergency protection status or responder dashboard.

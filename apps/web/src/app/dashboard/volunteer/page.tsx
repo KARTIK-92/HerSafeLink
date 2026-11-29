@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useRouter } from "next/navigation";
 import {
   ShieldCheck, AlertCircle, CheckCircle2, User, Phone, Mail,
@@ -124,12 +125,7 @@ export default function VolunteerDashboardPage() {
       <header className="border-b border-surface-200 bg-white sticky top-0 z-40">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-surface-950 text-white">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
-              <span className="text-base font-semibold tracking-tight text-surface-950">SafeLink</span>
-            </Link>
+            <BrandLogo size={28} />
             <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-surface-100 px-2.5 py-0.5 text-xs font-medium text-surface-700">
               Volunteer Responder Portal
             </span>
@@ -193,7 +189,7 @@ export default function VolunteerDashboardPage() {
             <p className="text-xs text-surface-500 max-w-2xl leading-relaxed">
               {isAvailable
                 ? "Your status is active. When a woman in distress triggers an SOS within 1 km of your coordinate, your phone receives high-priority dispatch telemetry with live turn-by-turn guidance."
-                : "You are currently inactive. Under India's DPDP Act, SafeLink never polls or stores your coordinates while you are in standby."}
+                : "You are currently inactive. Under India's DPDP Act, HerSafeLink never polls or stores your coordinates while you are in standby."}
             </p>
           </div>
 
@@ -303,7 +299,7 @@ export default function VolunteerDashboardPage() {
             <div className="space-y-1">
               <p className="font-semibold text-surface-900">2. Police Coordination</p>
               <p className="leading-relaxed text-surface-500">
-                SafeLink automatically coordinates with Emergency 112. Direct victims toward well-lit public areas or police patrol units.
+                HerSafeLink automatically coordinates with Emergency 112. Direct victims toward well-lit public areas or police patrol units.
               </p>
             </div>
             <div className="space-y-1">

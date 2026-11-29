@@ -154,7 +154,7 @@ export default function EphemeralTrackingPage() {
               </span>
             </div>
             <p className="text-xs text-rose-200/70 hidden sm:block">
-              {data.woman_name_initial || "SafeLink Member"} &bull; Real-time GPS stream
+              {data.woman_name_initial || "HerSafeLink Member"} &bull; Real-time GPS stream
             </p>
           </div>
         </div>
@@ -244,7 +244,7 @@ export default function EphemeralTrackingPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-surface-100">
-                    {data.woman_name_initial || "SafeLink Member"}
+                    {data.woman_name_initial || "HerSafeLink Member"}
                   </h3>
                   <span className="inline-block px-2 py-0.5 mt-0.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-mono rounded">
                     DISTRESS ACTIVE

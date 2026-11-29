@@ -1,4 +1,4 @@
-# SafeLink — REST & Real-time API Reference
+# HerSafeLink — REST & Real-time API Reference
 
 All requests must use `application/json` unless uploading multipart files. Authenticated routes require an `Authorization: Bearer <access_token>` header.
 
@@ -114,7 +114,7 @@ Trigger atomic emergency incident.
     "status": "active",
     "started_at": "2026-11-10T17:15:00Z",
     "tracking_token": "a8f3b20c1e8d4a7b920192e8fa47b3cd182049bf68e21a00b8c9472183e210fa",
-    "tracking_url": "https://safelink.app/t/a8f3b20c1e8d4a7b920192e8fa47b3cd182049bf68e21a00b8c9472183e210fa",
+    "tracking_url": "https://hersafelink.app/t/a8f3b20c1e8d4a7b920192e8fa47b3cd182049bf68e21a00b8c9472183e210fa",
     "contacts_notified_count": 3,
     "volunteers_notified_count": 8
   }

@@ -1,6 +1,6 @@
-# SafeLink — Privacy Policy, Data Governance & DPDP Compliance
+# HerSafeLink — Privacy Policy, Data Governance & DPDP Compliance
 
-SafeLink is engineered around privacy-by-design and purpose limitation, adhering to the principles outlined in India's **Digital Personal Data Protection Act (DPDP Act 2023)** and international privacy standards.
+HerSafeLink is engineered around privacy-by-design and purpose limitation, adhering to the principles outlined in India's **Digital Personal Data Protection Act (DPDP Act 2023)** and international privacy standards.
 
 ---
 

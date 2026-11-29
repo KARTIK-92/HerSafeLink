@@ -8,7 +8,7 @@ export async function GET() {
 
   return NextResponse.json({
     status: "ok",
-    app: "SafeLink",
+    app: "HerSafeLink",
     api_url: apiUrl,
     emergency_phone: process.env.NEXT_PUBLIC_EMERGENCY_PHONE || "112",
   });

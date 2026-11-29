@@ -48,21 +48,18 @@ class _VolunteerDashboardScreenState
     return Scaffold(
       backgroundColor: AppColors.canvasCream,
       appBar: AppBar(
-        title: Row(
+        title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppColors.brandTeal,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.volunteer_activism,
-                  size: 18, color: Colors.white),
+            HerSafeLinkLogo(
+              size: 30,
+              borderRadius: 8,
+              showShadow: false,
+              accentColor: Color(0xFF2DD4BF),
             ),
-            const SizedBox(width: 8),
-            const Text(
-              'SafeLink Responder',
+            SizedBox(width: 10),
+            Text(
+              'HerSafeLink Responder',
               style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 18,
@@ -120,7 +117,7 @@ class _VolunteerDashboardScreenState
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Responding to: ${activeIncident['victim_display_name'] ?? 'SafeLink Member'}',
+                        'Responding to: ${activeIncident['victim_display_name'] ?? 'HerSafeLink Member'}',
                         style:
                             const TextStyle(color: Colors.white, fontSize: 13),
                       ),

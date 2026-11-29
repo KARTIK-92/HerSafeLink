@@ -7,7 +7,7 @@ def test_health_check(client: TestClient):
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "healthy"
-    assert data["brand"] == "SafeLink"
+    assert data["brand"] == "HerSafeLink"
 
 
 def test_registration_age_restriction(client: TestClient):

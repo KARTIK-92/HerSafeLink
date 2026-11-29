@@ -1,4 +1,4 @@
-name: Build Android Release APKs
+name: Build HerSafeLink Android Release APKs
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
       - 'apps/mobile_volunteer/**'
       - 'packages/shared_dart/**'
       - 'scripts/build_mobile_apks.py'
+      - 'scripts/generate_app_icons.py'
       - '.github/workflows/build-apk.yml'
     branches:
       - main
@@ -78,7 +79,7 @@ jobs:
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: safelink-android-apks
+          name: hersafelink-android-apks
           path: dist-apks/*.apk
           retention-days: 30
 
@@ -91,7 +92,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git status
-          git add -f apps/web/public/downloads/*.apk
+          git add -A apps/web/public/downloads/
           git status
-          git commit -m "chore(release): deploy real compiled Android APKs to web downloads [skip ci]" || echo "No changes to commit"
+          git commit -m "chore(release): deploy HerSafeLink Android APKs to web downloads [skip ci]" || echo "No changes to commit"
           git push origin HEAD:main || echo "Git push skipped, artifact preserved"

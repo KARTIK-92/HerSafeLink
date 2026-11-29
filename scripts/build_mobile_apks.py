@@ -13,6 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate_app_icons import install_android_icons
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 PERMISSIONS_BLOCK = """
@@ -204,6 +207,14 @@ def build_app(app_name, package_name, output_apk_name):
                 '<application\n        android:allowBackup="false"',
                 1,
             )
+        app_label = "HerSafeLink Responder" if app_name == "mobile_volunteer" else "HerSafeLink"
+        if "android:label" in manifest_text:
+            manifest_text = re.sub(
+                r'android:label\s*=\s*"[^"]*"',
+                f'android:label="{app_label}"',
+                manifest_text,
+                count=1,
+            )
         if app_name == "mobile_volunteer" and "id.flutter.flutter_background_service.BackgroundService" not in manifest_text:
             manifest_text = manifest_text.replace(
                 "</application>",
@@ -211,16 +222,21 @@ def build_app(app_name, package_name, output_apk_name):
                 1,
             )
         manifest_path.write_text(manifest_text, encoding="utf-8")
-        print(f"[OK] Patched manifest permissions, queries & services in {manifest_path}")
+        print(f"[OK] Patched manifest permissions, label '{app_label}', queries & services in {manifest_path}")
+
+    # Install custom minimal HerSafeLink launcher & adaptive vector icons
+    res_dir = app_dir / "android" / "app" / "src" / "main" / "res"
+    install_android_icons(res_dir, is_volunteer=(app_name == "mobile_volunteer"))
+    print(f"[OK] Installed custom HerSafeLink launcher icons in {res_dir}")
 
     # Preserve notification/launcher icon resources during R8 shrinking
-    keep_dir = app_dir / "android" / "app" / "src" / "main" / "res" / "raw"
+    keep_dir = res_dir / "raw"
     keep_dir.mkdir(parents=True, exist_ok=True)
     keep_file = keep_dir / "keep.xml"
     keep_file.write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<resources xmlns:tools="http://schemas.android.com/tools"\n'
-        '    tools:keep="@mipmap/ic_launcher,@drawable/*" />\n',
+        '    tools:keep="@mipmap/ic_launcher,@mipmap/ic_launcher_round,@drawable/*,@color/ic_launcher_background" />\n',
         encoding="utf-8",
     )
 
@@ -331,8 +347,8 @@ def main():
     print(f"Preparing shared_dart at {shared_dart}...")
     run_cmd(["flutter", "pub", "get"], cwd=shared_dart)
 
-    build_app("mobile_women", "com.safelink.women", "safelink-women.apk")
-    build_app("mobile_volunteer", "com.safelink.volunteer", "safelink-volunteer.apk")
+    build_app("mobile_women", "com.safelink.women", "hersafelink-women.apk")
+    build_app("mobile_volunteer", "com.safelink.volunteer", "hersafelink-volunteer.apk")
 
     print("\n==========================================")
     print(" ALL APKS BUILT & DEPLOYED SUCCESSFULLY! ")

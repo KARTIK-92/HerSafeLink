@@ -108,7 +108,7 @@ class EmergencyEngine:
         notifier = get_notification_provider()
         base_tracking = tracking_base_url or settings.resolve_tracking_base_url()
         tracking_url = f"{base_tracking.rstrip('/')}/{raw_token}"
-        woman_name = woman.profile.full_legal_name if woman.profile else "SafeLink Member"
+        woman_name = woman.profile.full_legal_name if woman.profile else "HerSafeLink Member"
         time_str = now.strftime("%I:%M %p UTC")
 
         alert_msg = (

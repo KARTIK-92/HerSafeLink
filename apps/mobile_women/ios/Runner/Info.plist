@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>SafeLink</string>
+	<string>HerSafeLink</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>SafeLink</string>
+	<string>HerSafeLink</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -27,9 +27,9 @@
 	
 	<!-- Privacy - Location Descriptions -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>SafeLink requires your location during an active emergency to guide verified nearby volunteers and notify your emergency contacts.</string>
+	<string>HerSafeLink requires your location during an active emergency to guide verified nearby volunteers and notify your emergency contacts.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>SafeLink streams continuous GPS breadcrumbs to emergency contacts and nearby verified responders ONLY while an emergency SOS alert is actively in progress.</string>
+	<string>HerSafeLink streams continuous GPS breadcrumbs to emergency contacts and nearby verified responders ONLY while an emergency SOS alert is actively in progress.</string>
 	
 	<!-- Background Modes for Emergency Location Streaming -->
 	<key>UIBackgroundModes</key>

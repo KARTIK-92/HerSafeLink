@@ -2,17 +2,14 @@ import React from "react";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft, AlertTriangle, PhoneCall, Eye, HeartHandshake } from "lucide-react";
 
+import { BrandLogo } from "@/components/BrandLogo";
+
 export default function GuidelinesPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="border-b border-border bg-white py-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-navyDark text-white">
-              <ShieldCheck className="h-5 w-5 text-brand-tealLight" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-foreground">SafeLink</span>
-          </Link>
+          <BrandLogo />
           <Link href="/" className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-foreground">
             <ArrowLeft className="h-4 w-4" />
             Back to Home

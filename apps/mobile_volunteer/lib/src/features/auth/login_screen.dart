@@ -51,32 +51,17 @@ class _VolunteerLoginScreenState extends ConsumerState<VolunteerLoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // SafeLink Volunteer Emblem
-                Center(
-                  child: Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: AppColors.midnightNavy,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.midnightNavy.withOpacity(0.2),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.volunteer_activism_rounded,
-                      size: 38,
-                      color: AppColors.brandTeal,
-                    ),
+                // HerSafeLink Volunteer Emblem
+                const Center(
+                  child: HerSafeLinkLogo(
+                    size: 72,
+                    borderRadius: 20,
+                    accentColor: Color(0xFF2DD4BF),
                   ),
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'SafeLink Responder',
+                  'HerSafeLink Responder',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 28,
