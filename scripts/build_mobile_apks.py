@@ -207,7 +207,7 @@ def build_app(app_name, package_name, output_apk_name):
                 '<application\n        android:allowBackup="false"',
                 1,
             )
-        app_label = "HerSafeLink Responder" if app_name == "mobile_volunteer" else "HerSafeLink"
+        app_label = "HerSafeLink Volunteer" if app_name == "mobile_volunteer" else "HerSafeLink"
         if "android:label" in manifest_text:
             manifest_text = re.sub(
                 r'android:label\s*=\s*"[^"]*"',

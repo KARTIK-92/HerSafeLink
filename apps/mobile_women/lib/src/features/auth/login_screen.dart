@@ -66,7 +66,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Women\'s Rapid Emergency Response',
+                  'For Women & Girls • Be Safe. Get Help. Together.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,

@@ -1,5 +1,5 @@
 name: mobile_women
-description: SafeLink Women's Emergency SOS Application
+description: HerSafeLink Women App (For Women & Girls)
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -26,3 +26,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/app_logo.png

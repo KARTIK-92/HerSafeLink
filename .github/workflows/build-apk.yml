@@ -9,6 +9,7 @@ on:
       - 'packages/shared_dart/**'
       - 'scripts/build_mobile_apks.py'
       - 'scripts/generate_app_icons.py'
+      - 'scripts/android_icons/**'
       - '.github/workflows/build-apk.yml'
     branches:
       - main

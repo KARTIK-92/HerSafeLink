@@ -9,9 +9,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "HerSafeLink — Rapid Women's Safety & Nearby Volunteer Assistance",
+  title: "HerSafeLink — Be Safe. Get Help. Together.",
   description:
-    "Help should never be too far away. Connect with trusted family contacts and verified community responders nearby when every second counts.",
+    "Be Safe. Get Help. Together. Connect with trusted family contacts and verified community responders nearby when every second counts.",
   keywords: [
     "women safety",
     "emergency response",
@@ -22,9 +22,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "HerSafeLink Project" }],
   icons: {
-    icon: "/icon.svg",
-    shortcut: "/icon.svg",
-    apple: "/icon.svg",
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
   },
 };
 

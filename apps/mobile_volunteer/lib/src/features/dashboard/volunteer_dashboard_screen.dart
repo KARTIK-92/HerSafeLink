@@ -55,11 +55,11 @@ class _VolunteerDashboardScreenState
               size: 30,
               borderRadius: 8,
               showShadow: false,
-              accentColor: Color(0xFF2DD4BF),
+              accentColor: Color(0xFF5B148E),
             ),
             SizedBox(width: 10),
             Text(
-              'HerSafeLink Responder',
+              'HerSafeLink Volunteer',
               style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 18,

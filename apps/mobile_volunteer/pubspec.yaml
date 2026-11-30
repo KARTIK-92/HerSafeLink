@@ -1,5 +1,5 @@
 name: mobile_volunteer
-description: SafeLink Volunteer Responder Application
+description: HerSafeLink Volunteer App (For Helpers)
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -29,3 +29,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/app_logo.png

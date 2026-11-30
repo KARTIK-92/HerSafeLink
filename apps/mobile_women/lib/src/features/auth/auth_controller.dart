@@ -90,7 +90,7 @@ class AuthController extends StateNotifier<AuthState> {
       if (role != null && role != 'woman') {
         state = state.copyWith(
           isLoading: false,
-          errorMessage: 'This app is dedicated for registered women accounts. Volunteers should use the HerSafeLink Responder app.',
+          errorMessage: 'This app is dedicated for registered women accounts. Volunteers should use the HerSafeLink Volunteer app.',
         );
         return false;
       }

@@ -82,7 +82,7 @@ export default function HomePage() {
       {/* Main Header / Navigation */}
       <header className="sticky top-0 z-50 w-full border-b border-neutral-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <BrandLogo subtitle="Rapid Safety Protocol" />
+          <BrandLogo subtitle="Be Safe. Get Help. Together." />
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-neutral-600">
@@ -768,11 +768,20 @@ export default function HomePage() {
               {/* Women APK */}
               <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6 flex flex-col justify-between space-y-6">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-rose-950 border border-rose-800 px-3 py-1 text-xs font-semibold text-rose-300">
-                    <Shield className="h-3.5 w-3.5 text-rose-400" />
-                    For Women • Distress Protection
+                  <div className="flex items-center gap-3.5">
+                    <img
+                      src="/logos/women-app-icon.png"
+                      alt="HerSafeLink Women App Icon"
+                      className="h-12 w-12 rounded-xl shadow-md shrink-0"
+                    />
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-950 border border-rose-800 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
+                        <Shield className="h-3 w-3 text-rose-400" />
+                        Women App (For Women &amp; Girls)
+                      </span>
+                      <h3 className="text-lg font-bold text-white mt-1">HerSafeLink</h3>
+                    </div>
                   </div>
-                  <h3 className="text-lg font-bold text-white">HerSafeLink Women SOS App</h3>
                   <p className="text-xs text-neutral-400 leading-relaxed">
                     Minimal, battery-efficient, single-screen emergency activation. Zero tracking in standby. Includes 1.5s haptic button and 112 speed-dial.
                   </p>
@@ -786,7 +795,7 @@ export default function HomePage() {
                     className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-white py-3 text-xs font-bold text-neutral-950 hover:bg-neutral-100 transition-colors"
                   >
                     <Download className="h-4 w-4" />
-                    Download Women SOS APK (Direct)
+                    Download Women App APK (Direct)
                   </a>
                 </div>
               </div>
@@ -794,11 +803,20 @@ export default function HomePage() {
               {/* Volunteer APK */}
               <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6 flex flex-col justify-between space-y-6">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-neutral-800 border border-neutral-700 px-3 py-1 text-xs font-semibold text-neutral-300">
-                    <Users className="h-3.5 w-3.5 text-emerald-400" />
-                    For Verified Community Responders
+                  <div className="flex items-center gap-3.5">
+                    <img
+                      src="/logos/volunteer-app-icon.png"
+                      alt="HerSafeLink Volunteer App Icon"
+                      className="h-12 w-12 rounded-xl shadow-md shrink-0"
+                    />
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-950 border border-purple-800 px-2.5 py-0.5 text-[11px] font-semibold text-purple-200">
+                        <Users className="h-3 w-3 text-purple-300" />
+                        Volunteer App (For Helpers)
+                      </span>
+                      <h3 className="text-lg font-bold text-white mt-1">HerSafeLink Volunteer</h3>
+                    </div>
                   </div>
-                  <h3 className="text-lg font-bold text-white">HerSafeLink Volunteer Responder App</h3>
                   <p className="text-xs text-neutral-400 leading-relaxed">
                     Receive 1 km proximity distress pings with zero lock-screen PII. Always-ready radar with notification bar alerts and turn-by-turn routing upon acceptance.
                   </p>
@@ -812,7 +830,7 @@ export default function HomePage() {
                     className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-neutral-800 py-3 text-xs font-bold text-white hover:bg-neutral-700 transition-colors border border-neutral-700"
                   >
                     <Download className="h-4 w-4" />
-                    Download Volunteer Responder APK
+                    Download Volunteer App APK
                   </a>
                 </div>
               </div>

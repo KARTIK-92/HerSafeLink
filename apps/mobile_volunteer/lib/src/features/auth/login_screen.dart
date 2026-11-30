@@ -56,12 +56,12 @@ class _VolunteerLoginScreenState extends ConsumerState<VolunteerLoginScreen> {
                   child: HerSafeLinkLogo(
                     size: 72,
                     borderRadius: 20,
-                    accentColor: Color(0xFF2DD4BF),
+                    accentColor: Color(0xFF5B148E),
                   ),
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'HerSafeLink Responder',
+                  'HerSafeLink Volunteer',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 28,
@@ -72,7 +72,7 @@ class _VolunteerLoginScreenState extends ConsumerState<VolunteerLoginScreen> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Verified Volunteer Proximity Assistance',
+                  'For Helpers • Be Safe. Get Help. Together.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,

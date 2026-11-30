@@ -82,11 +82,20 @@ export default function DownloadPage() {
           {/* Women's App */}
           <div className="rounded-2xl border border-neutral-200 bg-white p-7 sm:p-8 flex flex-col justify-between space-y-6 shadow-sm">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-800">
-                <Shield className="h-3.5 w-3.5 text-rose-600" />
-                For Women • Distress Protection
+              <div className="flex items-center gap-4">
+                <img
+                  src="/logos/women-app-icon.png"
+                  alt="HerSafeLink Women App Logo"
+                  className="h-14 w-14 rounded-2xl shadow-sm shrink-0"
+                />
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-800">
+                    <Shield className="h-3.5 w-3.5 text-rose-600" />
+                    Women App (For Women &amp; Girls)
+                  </div>
+                  <h2 className="text-xl font-bold tracking-tight text-neutral-950 mt-1.5">HerSafeLink</h2>
+                </div>
               </div>
-              <h2 className="text-xl font-bold tracking-tight text-neutral-950">HerSafeLink Women SOS App</h2>
               <p className="text-xs text-neutral-600 leading-relaxed">
                 Streamlined, one-touch emergency response interface. No 24/7 background tracking — location collection activates strictly when distress is signaled.
               </p>
@@ -130,11 +139,20 @@ export default function DownloadPage() {
           {/* Volunteer App */}
           <div className="rounded-2xl border border-neutral-200 bg-white p-7 sm:p-8 flex flex-col justify-between space-y-6 shadow-sm">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 border border-neutral-200 px-3 py-1 text-xs font-semibold text-neutral-800">
-                <Users className="h-3.5 w-3.5 text-neutral-600" />
-                For Verified Community Volunteers
+              <div className="flex items-center gap-4">
+                <img
+                  src="/logos/volunteer-app-icon.png"
+                  alt="HerSafeLink Volunteer App Logo"
+                  className="h-14 w-14 rounded-2xl shadow-sm shrink-0"
+                />
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-purple-50 border border-purple-200 px-3 py-1 text-xs font-semibold text-purple-900">
+                    <Users className="h-3.5 w-3.5 text-purple-700" />
+                    Volunteer App (For Helpers)
+                  </div>
+                  <h2 className="text-xl font-bold tracking-tight text-neutral-950 mt-1.5">HerSafeLink Volunteer</h2>
+                </div>
               </div>
-              <h2 className="text-xl font-bold tracking-tight text-neutral-950">HerSafeLink Volunteer Responder</h2>
               <p className="text-xs text-neutral-600 leading-relaxed">
                 Receive high-priority distress alerts within a 1 km radius. Exact coordinates are protected by encryption and only revealed upon accepted dispatch.
               </p>
@@ -166,7 +184,7 @@ export default function DownloadPage() {
               <a
                 href="/downloads/hersafelink-volunteer.apk"
                 download="HerSafeLink-Volunteer-v1.0.0.apk"
-                onClick={() => handleDownloadClick("HerSafeLink Volunteer Responder")}
+                onClick={() => handleDownloadClick("HerSafeLink Volunteer (For Helpers)")}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-neutral-800 transition-all shadow-sm active:scale-[0.98]"
               >
                 <Download className="h-3.5 w-3.5" />

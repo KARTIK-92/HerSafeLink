@@ -107,7 +107,7 @@ class NotificationService {
     await _plugin.show(
       notifId == 888 ? 889 : notifId,
       'EMERGENCY SOS (~${distanceMeters}m away)',
-      'Someone needs immediate help near $locationNote. Tap to open HerSafeLink Responder and accept or decline.',
+      'Someone needs immediate help near $locationNote. Tap to open HerSafeLink Volunteer and accept or decline.',
       details,
     );
   }
