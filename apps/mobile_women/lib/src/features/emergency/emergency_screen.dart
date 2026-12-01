@@ -29,7 +29,6 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
             ref.read(emergencyControllerProvider.notifier).updateCachedPosition(pos);
           }
         }
-        await ContactAlertService.requestSmsPermission();
       });
     });
   }
@@ -329,9 +328,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          state.deviceSmsSentCount > 0
-                              ? 'Auto-SMS sent from your phone to ${state.deviceSmsSentCount} family contact(s) with your name & live link.'
-                              : 'Auto-alert triggered for ${state.contactsNotified} saved contact(s) with your name & live link.',
+                          'Auto-alert dispatched for ${state.contactsNotified} saved contact(s) with your name & live link.',
                           style: const TextStyle(fontSize: 11.5, color: Color(0xFF065F46), fontWeight: FontWeight.w500),
                         ),
                       ),

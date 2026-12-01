@@ -17,9 +17,8 @@
     <!-- Tactile Haptic Vibration for hold button -->
     <uses-permission android:name="android.permission.VIBRATE"/>
 
-    <!-- Emergency Call 112 Direct Dialing & Automatic Family SMS Alerts -->
+    <!-- Emergency Call 112 Direct Dialing -->
     <uses-permission android:name="android.permission.CALL_PHONE"/>
-    <uses-permission android:name="android.permission.SEND_SMS"/>
 
     <queries>
         <intent>

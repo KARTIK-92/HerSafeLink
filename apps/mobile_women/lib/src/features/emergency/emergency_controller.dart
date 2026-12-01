@@ -288,14 +288,6 @@ class EmergencyController extends StateNotifier<EmergencyState> {
         startedAt: DateTime.now(),
       );
 
-      // Automatically send real SMS directly from device SIM to all saved contacts (non-blocking)
-      _dispatchAutomaticDeviceSms(
-        contacts: contactsList,
-        womanName: resolvedName,
-        situation: resolvedSituation,
-        trackingUrl: trackingUrl,
-      );
-
       // Start continuous location streaming & status updates
       _startLocationStreaming(incidentId);
       _startStatusPolling(incidentId);
@@ -322,36 +314,6 @@ class EmergencyController extends StateNotifier<EmergencyState> {
         errorMessage: 'Emergency alert failed: $e. Call 112 immediately.',
       );
       return false;
-    }
-  }
-
-  Future<void> _dispatchAutomaticDeviceSms({
-    required List<Map<String, dynamic>> contacts,
-    required String womanName,
-    required String situation,
-    required String trackingUrl,
-  }) async {
-    var listToAlert = contacts;
-    if (listToAlert.isEmpty) {
-      try {
-        final res = await _api.getEmergencyContacts();
-        if (res.data is List) {
-          listToAlert = List<Map<String, dynamic>>.from(
-            (res.data as List).map((e) => Map<String, dynamic>.from(e as Map)),
-          );
-          if (mounted) state = state.copyWith(emergencyContacts: listToAlert);
-        }
-      } catch (_) {}
-    }
-
-    final sent = await ContactAlertService.sendAutomaticSmsToContacts(
-      contacts: listToAlert,
-      womanName: womanName,
-      situation: situation,
-      trackingUrl: trackingUrl,
-    );
-    if (mounted && sent > 0) {
-      state = state.copyWith(deviceSmsSentCount: sent);
     }
   }
 
