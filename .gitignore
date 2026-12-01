@@ -1,4 +1,4 @@
-# Git ignore for SafeLink Monorepo
+# Git ignore for HerSafeLink Monorepo
 
 # Environment variables
 .env
@@ -82,3 +82,5 @@ yarn-error.log*
 *.db
 local_storage/
 minio_data/
+run_logs/
+*.pptx
