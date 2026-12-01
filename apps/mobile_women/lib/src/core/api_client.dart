@@ -296,7 +296,7 @@ class ApiClient {
         'phone': phone,
         'relationship': relationship,
         if (email != null && email.isNotEmpty) 'email': email,
-        'preferred_channels': ['sms', 'whatsapp'],
+        'preferred_channels': ['sms', 'whatsapp', 'email'],
         'priority_order': 1,
       },
     );

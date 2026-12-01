@@ -40,6 +40,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showAddContactDialog() {
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
+    final emailCtrl = TextEditingController();
     final relCtrl = TextEditingController(text: 'Family');
     bool isSaving = false;
 
@@ -49,37 +50,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: const Text('Add Emergency Contact', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Contact Name',
-                  hintText: 'e.g. Papa, Mom, Priya',
-                  prefixIcon: Icon(Icons.person_outline),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Contact Name',
+                    hintText: 'e.g. Papa, Mom, Priya',
+                    prefixIcon: Icon(Icons.person_outline),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: phoneCtrl,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Mobile Number',
-                  hintText: '+919876543210',
-                  prefixIcon: Icon(Icons.phone_outlined),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'Mobile Number',
+                    hintText: '+919876543210',
+                    prefixIcon: Icon(Icons.phone_outlined),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: relCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Relationship',
-                  hintText: 'e.g. Father, Mother, Spouse',
-                  prefixIcon: Icon(Icons.people_outline),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email Address (for Live SOS Link)',
+                    hintText: 'family@example.com',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                TextField(
+                  controller: relCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Relationship',
+                    hintText: 'e.g. Father, Mother, Spouse',
+                    prefixIcon: Icon(Icons.people_outline),
+                  ),
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -92,6 +105,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   : () async {
                       final name = nameCtrl.text.trim();
                       var phone = phoneCtrl.text.trim();
+                      final email = emailCtrl.text.trim();
                       final rel = relCtrl.text.trim();
 
                       if (name.isEmpty || phone.isEmpty) {
@@ -116,6 +130,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           name: name,
                           phone: phone,
                           relationship: rel.isEmpty ? 'Family' : rel,
+                          email: email.isEmpty ? null : email,
                         );
                         if (mounted) {
                           Navigator.of(ctx).pop();
