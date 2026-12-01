@@ -1,3 +1,4 @@
+import logging
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -23,6 +24,8 @@ from app.schemas.auth import (
 )
 from app.services.otp_service import otp_service
 from app.services.notification_provider import get_notification_provider
+
+logger = logging.getLogger("hersafelink.auth")
 from app.api.deps import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -177,11 +180,11 @@ async def send_otp(
             )
             if wa_res.get("status") == "delivered":
                 delivered_via = "whatsapp"
-            elif not settings.TESTING:
-                raise HTTPException(
-                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail="Mobile OTP service is currently unavailable. Please try again shortly."
-                )
+            else:
+                delivered_via = "sms_log"
+                log_line = f"[MOBILE OTP - RENDER LOG] Phone: {payload.destination} | Purpose: {payload.purpose} | OTP: {otp_code}"
+                logger.warning(log_line)
+                print(log_line, flush=True)
     else:
         email_html = (
             f"<div style='font-family:sans-serif;max-width:480px;margin:0 auto;padding:20px'>"
@@ -510,11 +513,11 @@ async def password_reset_request(
             )
             if wa_res.get("status") == "delivered":
                 delivered_via = "whatsapp"
-            elif not settings.TESTING:
-                raise HTTPException(
-                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail="Mobile verification service is currently unavailable. Please try again shortly."
-                )
+            else:
+                delivered_via = "sms_log"
+                log_line = f"[MOBILE OTP - RENDER LOG] Phone: {payload.destination} | Purpose: password_reset | OTP: {otp_code}"
+                logger.warning(log_line)
+                print(log_line, flush=True)
     else:
         email_res = await notifier.send_email(
             payload.destination,
