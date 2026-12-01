@@ -75,7 +75,7 @@ function RegisterContent() {
   const [phoneOtpSent, setPhoneOtpSent] = useState<boolean>(false);
   const [phoneVerified, setPhoneVerified] = useState<boolean>(false);
   const [phoneCooldown, setPhoneCooldown] = useState<number>(0);
-  const [phoneDemoOtp, setPhoneDemoOtp] = useState<string | null>(null);
+  const [phoneDeliveryChannel, setPhoneDeliveryChannel] = useState<string | null>(null);
 
   const [emailOtpSent, setEmailOtpSent] = useState<boolean>(false);
   const [emailVerified, setEmailVerified] = useState<boolean>(false);
@@ -143,7 +143,7 @@ function RegisterContent() {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiRequest<{ status: string; demo_otp?: string }>(
+      const res = await apiRequest<{ status: string; delivery_channel?: string }>(
         "/auth/otp/send",
         {
           method: "POST",
@@ -155,11 +155,8 @@ function RegisterContent() {
         }
       );
       setPhoneOtpSent(true);
+      setPhoneDeliveryChannel(res.delivery_channel || "sms");
       setPhoneCooldown(60);
-      if (res.demo_otp) {
-        setPhoneDemoOtp(res.demo_otp);
-        updateField("phoneOtp", res.demo_otp);
-      }
     } catch (err: any) {
       setError(err.message || "Failed to dispatch mobile OTP.");
     } finally {
@@ -644,18 +641,13 @@ function RegisterContent() {
                               Verify
                             </button>
                           </div>
-                          {phoneDemoOtp && (
-                            <div className="rounded-lg bg-surface-100 border border-surface-200 px-3 py-2 text-[11px] text-surface-700 flex items-center justify-between">
-                              <span>Test Code: <strong className="font-mono text-surface-950">{phoneDemoOtp}</strong> (dispatched to SMS)</span>
-                              <button
-                                type="button"
-                                onClick={() => updateField("phoneOtp", phoneDemoOtp)}
-                                className="font-semibold text-surface-900 underline hover:text-surface-950 ml-2"
-                              >
-                                Auto-fill
-                              </button>
-                            </div>
-                          )}
+                          <p className="text-[11px] text-neutral-500">
+                            6-digit verification code sent via{" "}
+                            <span className="font-semibold text-neutral-800">
+                              {phoneDeliveryChannel === "whatsapp" ? "WhatsApp" : "SMS"}
+                            </span>{" "}
+                            to {formData.phone}.
+                          </p>
                         </div>
                       )}
                     </div>

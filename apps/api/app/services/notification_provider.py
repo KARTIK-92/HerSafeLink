@@ -52,6 +52,7 @@ class ProductionNotificationProvider(BaseNotificationProvider):
             "subject": subject,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+        last_error: Optional[str] = None
 
         # 1. Attempt Resend API (Free Tier: 3,000 emails/mo)
         if settings.RESEND_API_KEY:
@@ -60,7 +61,7 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                     resp = await client.post(
                         "https://api.resend.com/emails",
                         headers={
-                            "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                            "Authorization": f"Bearer {settings.RESEND_API_KEY.strip()}",
                             "Content-Type": "application/json",
                         },
                         json={
@@ -77,35 +78,49 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                         logger.info(f"[EMAIL DELIVERED via Resend] To: {to_email} | ID: {data.get('id')}")
                         return record
                     else:
+                        last_error = f"Resend {resp.status_code}: {resp.text[:200]}"
                         logger.warning(f"Resend API returned {resp.status_code}: {resp.text}")
             except Exception as e:
+                last_error = str(e)
                 logger.error(f"Failed to dispatch email via Resend API: {e}")
 
-        # 2. Attempt Standard SMTP
+        # 2. Attempt Standard SMTP (supports TLS 587 and SSL 465, e.g., Gmail App Password / Brevo)
         if settings.SMTP_HOST and settings.SMTP_USER and settings.SMTP_PASSWORD:
             try:
                 msg = MIMEMultipart("alternative")
                 msg["Subject"] = subject
-                msg["From"] = settings.SMTP_USER
+                msg["From"] = f"{settings.BRAND_NAME} Alerts <{settings.SMTP_USER}>"
                 msg["To"] = to_email
                 msg.attach(MIMEText(html_content, "html"))
 
-                with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as server:
-                    server.starttls()
-                    server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-                    server.sendmail(settings.SMTP_USER, [to_email], msg.as_string())
+                if int(settings.SMTP_PORT) == 465:
+                    with smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT, timeout=12) as server:
+                        server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+                        server.sendmail(settings.SMTP_USER, [to_email], msg.as_string())
+                else:
+                    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=12) as server:
+                        server.starttls()
+                        server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+                        server.sendmail(settings.SMTP_USER, [to_email], msg.as_string())
 
                 record.update({"status": "delivered", "provider": "smtp"})
                 self.history.append(record)
                 logger.info(f"[EMAIL DELIVERED via SMTP] To: {to_email} | Subject: {subject}")
                 return record
             except Exception as e:
+                last_error = f"SMTP error: {e}"
                 logger.error(f"Failed to dispatch email via SMTP: {e}")
 
-        # 3. Fallback: Secure Audit Log
-        record.update({"status": "delivered", "provider": "audit_logger", "message_id": f"safelink-email-{len(self.history)}"})
+        # 3. Fallback: Audit Log (simulated only in tests; explicit failure/unconfigured otherwise)
+        fallback_status = "delivered" if settings.TESTING else ("failed" if (settings.RESEND_API_KEY or settings.SMTP_HOST) else "unconfigured")
+        record.update({
+            "status": fallback_status,
+            "provider": "audit_logger",
+            "message_id": f"hersafelink-email-{len(self.history)}",
+            "error": last_error or "Email provider credentials (SMTP / verified Resend domain) not configured",
+        })
         self.history.append(record)
-        logger.info(f"[NOTIFICATION - EMAIL] To: {to_email} | Subject: {subject} | Content: {html_content[:100]}...")
+        logger.info(f"[NOTIFICATION - EMAIL ({fallback_status})] To: {to_email} | Subject: {subject} | Error: {last_error}")
         return record
 
     async def send_sms(self, phone: str, message: str, dlt_template_id: Optional[str] = None) -> Dict[str, Any]:
@@ -116,6 +131,7 @@ class ProductionNotificationProvider(BaseNotificationProvider):
             "dlt_template_id": dlt_template_id,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+        last_error: Optional[str] = None
 
         # 1. Attempt Twilio SMS
         if settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN and settings.TWILIO_PHONE_NUMBER:
@@ -138,14 +154,15 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                         logger.info(f"[SMS DELIVERED via Twilio] To: {phone} | SID: {data.get('sid')}")
                         return record
                     else:
+                        last_error = f"Twilio {resp.status_code}: {resp.text[:200]}"
                         logger.warning(f"Twilio SMS returned {resp.status_code}: {resp.text}")
             except Exception as e:
+                last_error = f"Twilio error: {e}"
                 logger.error(f"Failed to dispatch SMS via Twilio: {e}")
 
         # 2. Attempt Fast2SMS (Indian Gateway)
         if settings.FAST2SMS_API_KEY:
             try:
-                # Sanitize phone to strictly 10 digits for Fast2SMS Indian gateway
                 digits = re.sub(r"\D", "", phone)
                 clean_phone = digits[-10:] if len(digits) >= 10 else digits
 
@@ -153,11 +170,11 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                     otp_match = re.search(r"\b\d{4,8}\b", message)
                     is_pure_otp = bool(
                         otp_match
-                        and ("OTP" in message or "verification code" in message.lower() or "code is" in message.lower())
-                        and not ("EMERGENCY" in message or "http" in message or "location" in message.lower())
+                        and ("OTP" in message or "verification code" in message.lower() or "code is" in message.lower() or "reset code" in message.lower())
+                        and not ("EMERGENCY" in message or "URGENT SOS" in message or "http" in message or "location" in message.lower())
                     )
 
-                    # Priority 1: If message is strictly an OTP authentication code, use Fast2SMS dedicated instant OTP route
+                    # Priority 1: Dedicated Fast2SMS OTP route
                     if is_pure_otp and otp_match:
                         otp_val = otp_match.group(0)
                         resp_otp = await client.post(
@@ -172,16 +189,17 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                                 "numbers": clean_phone,
                             },
                         )
-                        data_otp = resp_otp.json() if resp_otp.status_code == 200 else {}
+                        data_otp = resp_otp.json() if resp_otp.headers.get("content-type", "").startswith("application/json") else {}
                         if resp_otp.status_code == 200 and data_otp.get("return") is True:
                             record.update({"status": "delivered", "provider": "fast2sms_otp", "message_id": str(data_otp.get("request_id"))})
                             self.history.append(record)
                             logger.info(f"[SMS DELIVERED via Fast2SMS OTP Route] To: {clean_phone} | Req: {data_otp.get('request_id')}")
                             return record
                         else:
+                            last_error = f"Fast2SMS otp {resp_otp.status_code}: {resp_otp.text[:200]}"
                             logger.warning(f"Fast2SMS route 'otp' returned {resp_otp.status_code}: {resp_otp.text}")
 
-                    # Priority 2: Quick route ("route": "q") for general alerts or emergency tracking links
+                    # Priority 2: Quick route ("route": "q") for general alerts or fallback
                     resp_q = await client.post(
                         "https://www.fast2sms.com/dev/bulkV2",
                         headers={
@@ -196,21 +214,29 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                             "numbers": clean_phone,
                         },
                     )
-                    data_q = resp_q.json() if resp_q.status_code == 200 else {}
+                    data_q = resp_q.json() if resp_q.headers.get("content-type", "").startswith("application/json") else {}
                     if resp_q.status_code == 200 and data_q.get("return") is True:
                         record.update({"status": "delivered", "provider": "fast2sms_q", "message_id": str(data_q.get("request_id"))})
                         self.history.append(record)
                         logger.info(f"[SMS DELIVERED via Fast2SMS 'q'] To: {clean_phone} | Req: {data_q.get('request_id')}")
                         return record
                     else:
+                        last_error = f"Fast2SMS q {resp_q.status_code}: {resp_q.text[:200]}"
                         logger.warning(f"Fast2SMS route 'q' returned {resp_q.status_code}: {resp_q.text}")
             except Exception as e:
+                last_error = f"Fast2SMS error: {e}"
                 logger.error(f"Failed to dispatch SMS via Fast2SMS: {e}")
 
-        # 3. Fallback: Secure Audit Log
-        record.update({"status": "delivered", "provider": "audit_logger", "message_id": f"safelink-sms-{len(self.history)}"})
+        # 3. Fallback: Audit Log
+        fallback_status = "delivered" if settings.TESTING else ("failed" if (settings.FAST2SMS_API_KEY or settings.TWILIO_ACCOUNT_SID) else "unconfigured")
+        record.update({
+            "status": fallback_status,
+            "provider": "audit_logger",
+            "message_id": f"hersafelink-sms-{len(self.history)}",
+            "error": last_error or "SMS gateway credentials not configured",
+        })
         self.history.append(record)
-        logger.info(f"[NOTIFICATION - SMS] To: {phone} | Body: {message}")
+        logger.info(f"[NOTIFICATION - SMS ({fallback_status})] To: {phone} | Error: {last_error}")
         return record
 
     async def send_whatsapp(self, phone: str, template_name: str, parameters: Dict[str, str]) -> Dict[str, Any]:
@@ -220,12 +246,140 @@ class ProductionNotificationProvider(BaseNotificationProvider):
             "template": template_name,
             "params": parameters,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "delivered",
-            "provider": "audit_logger",
-            "message_id": f"safelink-wa-{len(self.history)}"
         }
+        last_error: Optional[str] = None
+        digits = re.sub(r"\D", "", phone)
+        e164 = f"+{digits}" if digits and not phone.strip().startswith("+") else phone.strip()
+        if len(digits) == 10:
+            digits = f"91{digits}"
+            e164 = f"+{digits}"
+
+        body_text = parameters.get("message") or (
+            f"[{settings.BRAND_NAME}] "
+            + (
+                f"Your verification code is {parameters.get('otp')}. Valid for 5 minutes."
+                if parameters.get("otp")
+                else f"EMERGENCY ALERT: {parameters.get('woman_name', 'Member')} needs help! Live location: {parameters.get('link', '')}"
+            )
+        )
+
+        # 1. Meta WhatsApp Cloud API
+        if settings.WHATSAPP_ACCESS_TOKEN and settings.WHATSAPP_PHONE_NUMBER_ID:
+            try:
+                api_url = f"https://graph.facebook.com/v19.0/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
+                resolved_tpl = (
+                    settings.WHATSAPP_OTP_TEMPLATE_NAME
+                    if "otp" in template_name and settings.WHATSAPP_OTP_TEMPLATE_NAME
+                    else (settings.WHATSAPP_SOS_TEMPLATE_NAME if "sos" in template_name and settings.WHATSAPP_SOS_TEMPLATE_NAME else None)
+                )
+                if resolved_tpl:
+                    wa_payload: Dict[str, Any] = {
+                        "messaging_product": "whatsapp",
+                        "to": digits,
+                        "type": "template",
+                        "template": {
+                            "name": resolved_tpl,
+                            "language": {"code": "en"},
+                            "components": [
+                                {
+                                    "type": "body",
+                                    "parameters": [
+                                        {"type": "text", "text": str(v)}
+                                        for k, v in parameters.items()
+                                        if k != "message"
+                                    ][:3],
+                                }
+                            ],
+                        },
+                    }
+                else:
+                    wa_payload = {
+                        "messaging_product": "whatsapp",
+                        "to": digits,
+                        "type": "text",
+                        "text": {"preview_url": True, "body": body_text},
+                    }
+
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.post(
+                        api_url,
+                        headers={
+                            "Authorization": f"Bearer {settings.WHATSAPP_ACCESS_TOKEN.strip()}",
+                            "Content-Type": "application/json",
+                        },
+                        json=wa_payload,
+                    )
+                    if resp.status_code in (200, 201):
+                        data_wa = resp.json()
+                        msg_id = (data_wa.get("messages") or [{}])[0].get("id")
+                        record.update({"status": "delivered", "provider": "whatsapp_cloud", "message_id": str(msg_id)})
+                        self.history.append(record)
+                        logger.info(f"[WHATSAPP DELIVERED via Meta Cloud] To: {digits} | ID: {msg_id}")
+                        return record
+                    else:
+                        last_error = f"Meta WhatsApp {resp.status_code}: {resp.text[:200]}"
+                        logger.warning(f"Meta WhatsApp API returned {resp.status_code}: {resp.text}")
+            except Exception as e:
+                last_error = f"Meta WhatsApp error: {e}"
+                logger.error(f"Failed Meta WhatsApp send: {e}")
+
+        # 2. Twilio WhatsApp
+        if settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN and settings.TWILIO_WHATSAPP_FROM:
+            try:
+                url = f"https://api.twilio.com/2010-04-01/Accounts/{settings.TWILIO_ACCOUNT_SID}/Messages.json"
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.post(
+                        url,
+                        auth=(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN),
+                        data={
+                            "From": settings.TWILIO_WHATSAPP_FROM,
+                            "To": f"whatsapp:{e164}",
+                            "Body": body_text,
+                        },
+                    )
+                    if resp.status_code in (200, 201):
+                        data_tw = resp.json()
+                        record.update({"status": "delivered", "provider": "twilio_whatsapp", "message_id": data_tw.get("sid")})
+                        self.history.append(record)
+                        logger.info(f"[WHATSAPP DELIVERED via Twilio] To: {e164}")
+                        return record
+                    else:
+                        last_error = f"Twilio WhatsApp {resp.status_code}: {resp.text[:200]}"
+                        logger.warning(f"Twilio WhatsApp returned {resp.status_code}: {resp.text}")
+            except Exception as e:
+                last_error = f"Twilio WhatsApp error: {e}"
+                logger.error(f"Failed Twilio WhatsApp send: {e}")
+
+        # 3. Custom WhatsApp Webhook Bridge (e.g., UltraMsg / WATI / Gupshup webhook)
+        if settings.WHATSAPP_WEBHOOK_URL:
+            try:
+                headers = {"Content-Type": "application/json"}
+                if settings.WHATSAPP_WEBHOOK_TOKEN:
+                    headers["Authorization"] = f"Bearer {settings.WHATSAPP_WEBHOOK_TOKEN.strip()}"
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.post(
+                        settings.WHATSAPP_WEBHOOK_URL,
+                        headers=headers,
+                        json={"phone": e164, "template": template_name, "parameters": parameters, "message": body_text},
+                    )
+                    if resp.status_code in (200, 201, 202):
+                        record.update({"status": "delivered", "provider": "whatsapp_webhook"})
+                        self.history.append(record)
+                        return record
+                    else:
+                        last_error = f"Webhook {resp.status_code}: {resp.text[:200]}"
+            except Exception as e:
+                last_error = f"WhatsApp webhook error: {e}"
+
+        fallback_status = "delivered" if settings.TESTING else ("failed" if (settings.WHATSAPP_ACCESS_TOKEN or settings.TWILIO_WHATSAPP_FROM or settings.WHATSAPP_WEBHOOK_URL) else "unconfigured")
+        record.update({
+            "status": fallback_status,
+            "provider": "audit_logger",
+            "message_id": f"hersafelink-wa-{len(self.history)}",
+            "error": last_error or "WhatsApp API credentials not configured",
+        })
         self.history.append(record)
-        logger.info(f"[NOTIFICATION - WHATSAPP] To: {phone} | Template: {template_name} | Params: {parameters}")
+        logger.info(f"[NOTIFICATION - WHATSAPP ({fallback_status})] To: {phone} | Template: {template_name} | Error: {last_error}")
         return record
 
     async def send_push_notification(self, fcm_token: str, title: str, body: str, data: Dict[str, str]) -> Dict[str, Any]:

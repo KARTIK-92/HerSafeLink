@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState<string>("");
 
   const [otpSent, setOtpSent] = useState<boolean>(false);
-  const [demoOtp, setDemoOtp] = useState<string | null>(null);
+  const [deliveryChannel, setDeliveryChannel] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<boolean>(false);
@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
 
     try {
       const isEmail = destination.includes("@");
-      const res = await apiRequest<{ status: string; demo_otp?: string }>(
+      const res = await apiRequest<{ status: string; delivery_channel?: string }>(
         "/auth/password/reset-request",
         {
           method: "POST",
@@ -44,10 +44,7 @@ export default function ForgotPasswordPage() {
         }
       );
       setOtpSent(true);
-      if (res.demo_otp) {
-        setDemoOtp(res.demo_otp);
-        setOtpCode(res.demo_otp);
-      }
+      setDeliveryChannel(res.delivery_channel || (isEmail ? "email" : "sms"));
     } catch (err: any) {
       setError(err.message || "Unable to send password reset code.");
     } finally {
@@ -163,7 +160,10 @@ export default function ForgotPasswordPage() {
             <form onSubmit={handleConfirmReset} className="space-y-4">
               <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs text-emerald-800 border border-emerald-200">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
-                <span>A 6-digit password reset code has been sent.</span>
+                <span>
+                  A 6-digit password reset code has been sent via{" "}
+                  {deliveryChannel === "whatsapp" ? "WhatsApp" : deliveryChannel === "email" ? "Email" : "SMS"}.
+                </span>
               </div>
 
               <div>
@@ -176,18 +176,6 @@ export default function ForgotPasswordPage() {
                   placeholder="123456"
                   className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-center font-mono tracking-widest text-sm focus:border-neutral-950 focus:outline-none transition-colors"
                 />
-                {demoOtp && (
-                  <div className="mt-2 rounded-lg bg-surface-100 border border-surface-200 px-3 py-2 text-[11px] text-surface-700 flex items-center justify-between">
-                    <span>Test Code: <strong className="font-mono text-surface-950">{demoOtp}</strong> (dispatched to SMS)</span>
-                    <button
-                      type="button"
-                      onClick={() => setOtpCode(demoOtp)}
-                      className="font-semibold text-surface-900 underline hover:text-surface-950 ml-2"
-                    >
-                      Auto-fill
-                    </button>
-                  </div>
-                )}
               </div>
 
               <div>

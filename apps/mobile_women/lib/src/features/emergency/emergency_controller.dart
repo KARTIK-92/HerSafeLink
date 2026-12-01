@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/api_client.dart';
+import '../../core/contact_alert_service.dart';
 import '../../core/location_service.dart';
 import '../../core/storage_service.dart';
 
@@ -13,8 +14,12 @@ class EmergencyState {
   final String? incidentId;
   final String? trackingToken;
   final String? trackingUrl;
+  final String womanName;
+  final String situationText;
   final int contactsNotified;
+  final int deviceSmsSentCount;
   final int volunteersNotified;
+  final List<Map<String, dynamic>> emergencyContacts;
   final List<Map<String, dynamic>> responders;
   final Position? lastPosition;
   final DateTime? startedAt;
@@ -26,8 +31,12 @@ class EmergencyState {
     this.incidentId,
     this.trackingToken,
     this.trackingUrl,
+    this.womanName = 'HerSafeLink Member',
+    this.situationText = 'Immediate Distress SOS - Needs Help Now',
     this.contactsNotified = 0,
+    this.deviceSmsSentCount = 0,
     this.volunteersNotified = 0,
+    this.emergencyContacts = const [],
     this.responders = const [],
     this.lastPosition,
     this.startedAt,
@@ -40,8 +49,12 @@ class EmergencyState {
     String? incidentId,
     String? trackingToken,
     String? trackingUrl,
+    String? womanName,
+    String? situationText,
     int? contactsNotified,
+    int? deviceSmsSentCount,
     int? volunteersNotified,
+    List<Map<String, dynamic>>? emergencyContacts,
     List<Map<String, dynamic>>? responders,
     Position? lastPosition,
     DateTime? startedAt,
@@ -53,8 +66,12 @@ class EmergencyState {
       incidentId: incidentId ?? this.incidentId,
       trackingToken: trackingToken ?? this.trackingToken,
       trackingUrl: trackingUrl ?? this.trackingUrl,
+      womanName: womanName ?? this.womanName,
+      situationText: situationText ?? this.situationText,
       contactsNotified: contactsNotified ?? this.contactsNotified,
+      deviceSmsSentCount: deviceSmsSentCount ?? this.deviceSmsSentCount,
       volunteersNotified: volunteersNotified ?? this.volunteersNotified,
+      emergencyContacts: emergencyContacts ?? this.emergencyContacts,
       responders: responders ?? this.responders,
       lastPosition: lastPosition ?? this.lastPosition,
       startedAt: startedAt ?? this.startedAt,
@@ -87,8 +104,40 @@ class EmergencyController extends StateNotifier<EmergencyState> {
         _storage = storage,
         super(const EmergencyState()) {
     _api.preWarmBackend();
+    _preloadProfileAndContacts();
     checkActiveEmergency();
     _warmUpLocation();
+  }
+
+  Future<void> _preloadProfileAndContacts() async {
+    try {
+      final token = await _storage.getAccessToken();
+      if (token == null || token.isEmpty) return;
+
+      final savedUser = await _storage.getUserData();
+      final cachedName = savedUser?['profile']?['full_legal_name']?.toString() ??
+          savedUser?['full_legal_name']?.toString();
+      if (cachedName != null && cachedName.isNotEmpty) {
+        state = state.copyWith(womanName: cachedName);
+      }
+
+      final contactsRes = await _api.getEmergencyContacts();
+      if (contactsRes.data is List) {
+        final contacts = List<Map<String, dynamic>>.from(
+          (contactsRes.data as List).map((e) => Map<String, dynamic>.from(e as Map)),
+        );
+        state = state.copyWith(emergencyContacts: contacts);
+      }
+
+      if (cachedName == null || cachedName.isEmpty) {
+        final meRes = await _api.getProfile();
+        final data = meRes.data as Map<String, dynamic>;
+        final name = data['profile']?['full_legal_name']?.toString();
+        if (name != null && name.isNotEmpty) {
+          state = state.copyWith(womanName: name);
+        }
+      }
+    } catch (_) {}
   }
 
   String _normalizeTrackingUrl(String? rawUrl, String? token) {
@@ -205,6 +254,19 @@ class EmergencyController extends StateNotifier<EmergencyState> {
       final trackingUrl = _normalizeTrackingUrl(data['tracking_url'] as String?, trackingToken);
       final contactsCount = data['contacts_notified_count'] as int? ?? 0;
       final volunteersCount = data['volunteers_notified_count'] as int? ?? 0;
+      final respName = data['woman_name']?.toString();
+      final respSituation = data['situation_text']?.toString();
+      final respContactsRaw = data['emergency_contacts'];
+      final contactsList = (respContactsRaw is List && respContactsRaw.isNotEmpty)
+          ? List<Map<String, dynamic>>.from(respContactsRaw.map((e) => Map<String, dynamic>.from(e as Map)))
+          : state.emergencyContacts;
+
+      final resolvedName = (respName != null && respName.trim().isNotEmpty)
+          ? respName.trim()
+          : state.womanName;
+      final resolvedSituation = (respSituation != null && respSituation.trim().isNotEmpty)
+          ? respSituation.trim()
+          : 'Immediate Distress SOS - Needs Help Now';
 
       await _storage.setActiveIncidentId(incidentId);
       if (trackingUrl.isNotEmpty) {
@@ -217,10 +279,21 @@ class EmergencyController extends StateNotifier<EmergencyState> {
         incidentId: incidentId,
         trackingToken: trackingToken,
         trackingUrl: trackingUrl,
+        womanName: resolvedName,
+        situationText: resolvedSituation,
         contactsNotified: contactsCount,
         volunteersNotified: volunteersCount,
+        emergencyContacts: contactsList,
         lastPosition: position,
         startedAt: DateTime.now(),
+      );
+
+      // Automatically send real SMS directly from device SIM to all saved contacts (non-blocking)
+      _dispatchAutomaticDeviceSms(
+        contacts: contactsList,
+        womanName: resolvedName,
+        situation: resolvedSituation,
+        trackingUrl: trackingUrl,
       );
 
       // Start continuous location streaming & status updates
@@ -250,6 +323,66 @@ class EmergencyController extends StateNotifier<EmergencyState> {
       );
       return false;
     }
+  }
+
+  Future<void> _dispatchAutomaticDeviceSms({
+    required List<Map<String, dynamic>> contacts,
+    required String womanName,
+    required String situation,
+    required String trackingUrl,
+  }) async {
+    var listToAlert = contacts;
+    if (listToAlert.isEmpty) {
+      try {
+        final res = await _api.getEmergencyContacts();
+        if (res.data is List) {
+          listToAlert = List<Map<String, dynamic>>.from(
+            (res.data as List).map((e) => Map<String, dynamic>.from(e as Map)),
+          );
+          if (mounted) state = state.copyWith(emergencyContacts: listToAlert);
+        }
+      } catch (_) {}
+    }
+
+    final sent = await ContactAlertService.sendAutomaticSmsToContacts(
+      contacts: listToAlert,
+      womanName: womanName,
+      situation: situation,
+      trackingUrl: trackingUrl,
+    );
+    if (mounted && sent > 0) {
+      state = state.copyWith(deviceSmsSentCount: sent);
+    }
+  }
+
+  Future<bool> sendAlertViaWhatsApp({String? phone}) async {
+    final url = state.trackingUrl ?? '';
+    if (url.isEmpty) return false;
+    final targetPhone = phone ??
+        (state.emergencyContacts.isNotEmpty
+            ? state.emergencyContacts.first['phone']?.toString()
+            : null);
+    return ContactAlertService.openWhatsAppAlert(
+      phone: targetPhone,
+      womanName: state.womanName,
+      situation: state.situationText,
+      trackingUrl: url,
+    );
+  }
+
+  Future<bool> sendAlertViaSms() async {
+    final url = state.trackingUrl ?? '';
+    if (url.isEmpty) return false;
+    final phones = state.emergencyContacts
+        .map((c) => (c['phone'] ?? '').toString())
+        .where((p) => p.isNotEmpty)
+        .toList();
+    return ContactAlertService.openSmsComposerAlert(
+      phones: phones,
+      womanName: state.womanName,
+      situation: state.situationText,
+      trackingUrl: url,
+    );
   }
 
   /// Continuous GPS breadcrumbs streaming during emergency

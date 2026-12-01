@@ -110,42 +110,83 @@ class EmergencyEngine:
         tracking_url = f"{base_tracking.rstrip('/')}/{raw_token}"
         woman_name = woman.profile.full_legal_name if woman.profile else "HerSafeLink Member"
         time_str = now.strftime("%I:%M %p UTC")
+        situation_text = (
+            address_hint.strip()
+            if address_hint and address_hint.strip() and address_hint != "Mobile Emergency Trigger"
+            else "Immediate Distress SOS - Needs Help Now"
+        )
+        gmaps_url = f"https://maps.google.com/?q={latitude},{longitude}"
 
         alert_msg = (
-            f"[{settings.BRAND_NAME}] EMERGENCY ALERT: {woman_name} has activated SOS at {time_str}. "
-            f"View live location and status immediately: {tracking_url}"
+            f"URGENT SOS - {settings.BRAND_NAME}: {woman_name} has triggered an emergency SOS alert and needs immediate help! "
+            f"Situation: {situation_text} ({time_str}). "
+            f"Track live location now: {tracking_url}"
+        )
+        email_html = (
+            f"<div style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #fecdd3;border-radius:12px'>"
+            f"<h2 style='color:#be123c;margin:0 0 10px'>URGENT SOS ALERT — {settings.BRAND_NAME}</h2>"
+            f"<p style='font-size:15px;color:#0f172a'><strong>{woman_name}</strong> has triggered an emergency SOS alert and needs help immediately.</p>"
+            f"<p style='color:#334155'><strong>Situation:</strong> {situation_text}<br/><strong>Time:</strong> {time_str}</p>"
+            f"<p style='margin:18px 0'><a href='{tracking_url}' style='background:#be123c;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold'>OPEN LIVE TRACKING MAP</a></p>"
+            f"<p style='font-size:13px;color:#475569'>Tracking Link: <a href='{tracking_url}'>{tracking_url}</a><br/>Initial GPS Pin: <a href='{gmaps_url}'>{gmaps_url}</a></p>"
+            f"</div>"
         )
 
         contacts_notified = 0
+        contact_summaries: List[Dict[str, Any]] = []
         for c in contacts:
             try:
-                if "sms" in c.preferred_channels:
-                    await notifier.send_sms(c.phone, alert_msg)
-                    db.add(NotificationLog(
-                        incident_id=incident.id, channel="sms", recipient=c.phone,
-                        status="sent", provider_name="sms_gateway"
-                    ))
-                if "whatsapp" in c.preferred_channels:
-                    await notifier.send_whatsapp(
-                        c.phone, "sos_emergency_contact",
-                        {"name": c.name, "woman_name": woman_name, "link": tracking_url}
+                sms_res = await notifier.send_sms(c.phone, alert_msg)
+                db.add(NotificationLog(
+                    incident_id=incident.id, channel="sms", recipient=c.phone,
+                    status=sms_res.get("status", "sent"), provider_name=sms_res.get("provider", "sms_gateway")
+                ))
+
+                wa_res = await notifier.send_whatsapp(
+                    c.phone,
+                    "sos_emergency_contact",
+                    {
+                        "name": c.name,
+                        "woman_name": woman_name,
+                        "situation": situation_text,
+                        "link": tracking_url,
+                        "message": alert_msg,
+                    },
+                )
+                db.add(NotificationLog(
+                    incident_id=incident.id, channel="whatsapp", recipient=c.phone,
+                    status=wa_res.get("status", "sent"), provider_name=wa_res.get("provider", "whatsapp_api")
+                ))
+
+                email_status = "skipped"
+                if c.email:
+                    em_res = await notifier.send_email(
+                        str(c.email),
+                        f"URGENT SOS: {woman_name} needs immediate help",
+                        email_html,
                     )
-                    db.add(NotificationLog(
-                        incident_id=incident.id, channel="whatsapp", recipient=c.phone,
-                        status="sent", provider_name="whatsapp_api"
-                    ))
-                if c.email and "email" in c.preferred_channels:
-                    await notifier.send_email(
-                        str(c.email), f"EMERGENCY ALERT: {woman_name} needs help", f"<p>{alert_msg}</p>"
-                    )
+                    email_status = em_res.get("status", "sent")
                     db.add(NotificationLog(
                         incident_id=incident.id, channel="email", recipient=str(c.email),
-                        status="sent", provider_name="email_gateway"
+                        status=email_status, provider_name=em_res.get("provider", "email_gateway")
                     ))
+
+                contact_summaries.append({
+                    "name": c.name,
+                    "phone": c.phone,
+                    "relationship": c.relationship,
+                    "sms_status": sms_res.get("status", "unknown"),
+                    "whatsapp_status": wa_res.get("status", "unknown"),
+                    "email_status": email_status,
+                })
                 contacts_notified += 1
             except Exception:
                 # Failure of one contact/channel does not block others
                 pass
+
+        incident._woman_name_cached = woman_name  # type: ignore[attr-defined]
+        incident._situation_text_cached = situation_text  # type: ignore[attr-defined]
+        incident._contact_summaries_cached = contact_summaries  # type: ignore[attr-defined]
 
         # 6. Volunteer Proximity Discovery
         volunteers_notified = await self._discover_and_alert_volunteers(

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_dart/shared_dart.dart';
+import '../../core/contact_alert_service.dart';
 import '../../core/location_service.dart';
 import 'emergency_controller.dart';
 import 'widgets/sos_hold_button.dart';
@@ -21,14 +22,14 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(locationServiceProvider).ensurePermission().then((granted) {
+      ref.read(locationServiceProvider).ensurePermission().then((granted) async {
         if (granted) {
-          ref.read(locationServiceProvider).warmUpLocation().then((pos) {
-            if (pos != null && mounted) {
-              ref.read(emergencyControllerProvider.notifier).updateCachedPosition(pos);
-            }
-          });
+          final pos = await ref.read(locationServiceProvider).warmUpLocation();
+          if (pos != null && mounted) {
+            ref.read(emergencyControllerProvider.notifier).updateCachedPosition(pos);
+          }
         }
+        await ContactAlertService.requestSmsPermission();
       });
     });
   }
@@ -248,7 +249,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                 ActiveSosCard(state: state),
                 const SizedBox(height: 14),
 
-                // Share Live Tracking Link Button
+                // Share Live Tracking Link Button (preserved clipboard copy)
                 ElevatedButton.icon(
                   onPressed: () => _shareTrackingLink(context, state.trackingUrl),
                   icon: const Icon(Icons.share, color: Colors.white, size: 18),
@@ -264,6 +265,77 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                     backgroundColor: AppColors.brandTeal,
                     minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Quick WhatsApp & SMS Family Dispatch + Auto-Alert Confirmation
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => notifier.sendAlertViaWhatsApp(),
+                        icon: const Icon(Icons.chat, size: 16, color: Color(0xFF15803D)),
+                        label: const Text(
+                          'WHATSAPP FAMILY',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF15803D),
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(42),
+                          side: const BorderSide(color: Color(0xFF86EFAC)),
+                          backgroundColor: const Color(0xFFF0FDF4),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => notifier.sendAlertViaSms(),
+                        icon: const Icon(Icons.sms_outlined, size: 16, color: AppColors.midnightNavy),
+                        label: const Text(
+                          'SMS FAMILY',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.midnightNavy,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(42),
+                          side: const BorderSide(color: Color(0xFFCBD5E1)),
+                          backgroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.mark_chat_read_outlined, size: 16, color: Color(0xFF047857)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          state.deviceSmsSentCount > 0
+                              ? 'Auto-SMS sent from your phone to ${state.deviceSmsSentCount} family contact(s) with your name & live link.'
+                              : 'Auto-alert triggered for ${state.contactsNotified} saved contact(s) with your name & live link.',
+                          style: const TextStyle(fontSize: 11.5, color: Color(0xFF065F46), fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 14),

@@ -23,6 +23,9 @@ class SOSStartResponse(BaseModel):
     contacts_notified_count: int
     volunteers_notified_count: int
     expires_at: datetime
+    woman_name: Optional[str] = None
+    situation_text: Optional[str] = None
+    emergency_contacts: List[dict] = []
 
 
 class SOSLocationUpdateRequest(BaseModel):

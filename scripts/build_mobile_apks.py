@@ -33,8 +33,9 @@ PERMISSIONS_BLOCK = """
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-permission android:name="android.permission.SEND_SMS"/>
 
-    <!-- Android 11+ package visibility for Google Maps navigation, web links, and 112 dialer -->
+    <!-- Android 11+ package visibility for Google Maps navigation, web links, WhatsApp, SMS, and 112 dialer -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -56,6 +57,16 @@ PERMISSIONS_BLOCK = """
             <action android:name="android.intent.action.DIAL" />
             <data android:scheme="tel" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="sms" />
+        </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
     </queries>
 """
 
@@ -223,6 +234,103 @@ def build_app(app_name, package_name, output_apk_name):
             )
         manifest_path.write_text(manifest_text, encoding="utf-8")
         print(f"[OK] Patched manifest permissions, label '{app_label}', queries & services in {manifest_path}")
+
+    # Inject native direct-SMS MethodChannel into mobile_women MainActivity.kt (preserving flutter create's package)
+    if app_name == "mobile_women":
+        kotlin_src_root = app_dir / "android" / "app" / "src" / "main"
+        main_kt_files = list(kotlin_src_root.rglob("MainActivity.kt"))
+        for kt_path in main_kt_files:
+            orig_lines = kt_path.read_text(encoding="utf-8").splitlines()
+            pkg_line = next((l for l in orig_lines if l.strip().startswith("package ")), "package com.safelink.mobile_women")
+            kt_body = (
+                f"{pkg_line}\n\n"
+                "import android.Manifest\n"
+                "import android.content.pm.PackageManager\n"
+                "import android.os.Build\n"
+                "import android.telephony.SmsManager\n"
+                "import androidx.core.app.ActivityCompat\n"
+                "import androidx.core.content.ContextCompat\n"
+                "import io.flutter.embedding.android.FlutterActivity\n"
+                "import io.flutter.embedding.engine.FlutterEngine\n"
+                "import io.flutter.plugin.common.MethodChannel\n\n"
+                "class MainActivity : FlutterActivity() {\n"
+                "    private val smsChannel = \"com.safelink.women/sms\"\n"
+                "    private val smsPermissionRequestCode = 9041\n"
+                "    private var pendingPermissionResult: MethodChannel.Result? = null\n\n"
+                "    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {\n"
+                "        super.configureFlutterEngine(flutterEngine)\n"
+                "        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, smsChannel)\n"
+                "            .setMethodCallHandler { call, result ->\n"
+                "                when (call.method) {\n"
+                "                    \"hasSmsPermission\" -> {\n"
+                "                        val granted = ContextCompat.checkSelfPermission(\n"
+                "                            this, Manifest.permission.SEND_SMS\n"
+                "                        ) == PackageManager.PERMISSION_GRANTED\n"
+                "                        result.success(granted)\n"
+                "                    }\n"
+                "                    \"requestSmsPermission\" -> {\n"
+                "                        val granted = ContextCompat.checkSelfPermission(\n"
+                "                            this, Manifest.permission.SEND_SMS\n"
+                "                        ) == PackageManager.PERMISSION_GRANTED\n"
+                "                        if (granted) {\n"
+                "                            result.success(true)\n"
+                "                        } else {\n"
+                "                            pendingPermissionResult = result\n"
+                "                            ActivityCompat.requestPermissions(\n"
+                "                                this, arrayOf(Manifest.permission.SEND_SMS), smsPermissionRequestCode\n"
+                "                            )\n"
+                "                        }\n"
+                "                    }\n"
+                "                    \"sendDirectSms\" -> {\n"
+                "                        val phone = call.argument<String>(\"phone\")\n"
+                "                        val message = call.argument<String>(\"message\")\n"
+                "                        if (phone.isNullOrBlank() || message.isNullOrBlank()) {\n"
+                "                            result.success(false)\n"
+                "                            return@setMethodCallHandler\n"
+                "                        }\n"
+                "                        val granted = ContextCompat.checkSelfPermission(\n"
+                "                            this, Manifest.permission.SEND_SMS\n"
+                "                        ) == PackageManager.PERMISSION_GRANTED\n"
+                "                        if (!granted) {\n"
+                "                            result.success(false)\n"
+                "                            return@setMethodCallHandler\n"
+                "                        }\n"
+                "                        try {\n"
+                "                            val smsManager: SmsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {\n"
+                "                                getSystemService(SmsManager::class.java)\n"
+                "                            } else {\n"
+                "                                @Suppress(\"DEPRECATION\")\n"
+                "                                SmsManager.getDefault()\n"
+                "                            }\n"
+                "                            val parts = smsManager.divideMessage(message)\n"
+                "                            if (parts.size > 1) {\n"
+                "                                smsManager.sendMultipartTextMessage(phone, null, parts, null, null)\n"
+                "                            } else {\n"
+                "                                smsManager.sendTextMessage(phone, null, message, null, null)\n"
+                "                            }\n"
+                "                            result.success(true)\n"
+                "                        } catch (_: Exception) {\n"
+                "                            result.success(false)\n"
+                "                        }\n"
+                "                    }\n"
+                "                    else -> result.notImplemented()\n"
+                "                }\n"
+                "            }\n"
+                "    }\n\n"
+                "    override fun onRequestPermissionsResult(\n"
+                "        requestCode: Int, permissions: Array<out String>, grantResults: IntArray\n"
+                "    ) {\n"
+                "        super.onRequestPermissionsResult(requestCode, permissions, grantResults)\n"
+                "        if (requestCode == smsPermissionRequestCode) {\n"
+                "            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED\n"
+                "            pendingPermissionResult?.success(granted)\n"
+                "            pendingPermissionResult = null\n"
+                "        }\n"
+                "    }\n"
+                "}\n"
+            )
+            kt_path.write_text(kt_body, encoding="utf-8")
+            print(f"[OK] Patched MainActivity.kt native direct-SMS channel in {kt_path}")
 
     # Install custom minimal HerSafeLink launcher & adaptive vector icons
     res_dir = app_dir / "android" / "app" / "src" / "main" / "res"

@@ -18,8 +18,9 @@
     <!-- Tactile Haptic Vibration for hold button -->
     <uses-permission android:name="android.permission.VIBRATE"/>
 
-    <!-- Emergency Call 112 Direct Dialing -->
+    <!-- Emergency Call 112 Direct Dialing & Automatic Family SMS Alerts -->
     <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-permission android:name="android.permission.SEND_SMS"/>
 
     <queries>
         <intent>
@@ -34,6 +35,16 @@
             <action android:name="android.intent.action.DIAL" />
             <data android:scheme="tel" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="sms" />
+        </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
     </queries>
 
     <application

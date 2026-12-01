@@ -68,7 +68,10 @@ async def start_emergency(
         tracking_url=f"{tracking_base}/{raw_token}",
         contacts_notified_count=contacts_count,
         volunteers_notified_count=volunteers_count,
-        expires_at=incident.expires_at
+        expires_at=incident.expires_at,
+        woman_name=getattr(incident, "_woman_name_cached", None),
+        situation_text=getattr(incident, "_situation_text_cached", None),
+        emergency_contacts=getattr(incident, "_contact_summaries_cached", []),
     )
 
 

@@ -80,7 +80,16 @@ class Settings(BaseSettings):
     TWILIO_ACCOUNT_SID: Optional[str] = None
     TWILIO_AUTH_TOKEN: Optional[str] = None
     TWILIO_PHONE_NUMBER: Optional[str] = None
+    TWILIO_WHATSAPP_FROM: Optional[str] = None
     FAST2SMS_API_KEY: Optional[str] = None
+
+    # WhatsApp: Meta Cloud API or Webhook Bridge
+    WHATSAPP_ACCESS_TOKEN: Optional[str] = None
+    WHATSAPP_PHONE_NUMBER_ID: Optional[str] = None
+    WHATSAPP_OTP_TEMPLATE_NAME: Optional[str] = None
+    WHATSAPP_SOS_TEMPLATE_NAME: Optional[str] = None
+    WHATSAPP_WEBHOOK_URL: Optional[str] = None
+    WHATSAPP_WEBHOOK_TOKEN: Optional[str] = None
 
     # Push Notifications: Firebase Cloud Messaging (FCM - 100% Free Forever)
     FCM_SERVER_KEY: Optional[str] = None

@@ -49,7 +49,8 @@ class OTPSendResponse(BaseModel):
     message: str = "If this contact is registered, a 6-digit code has been dispatched."
     expires_in_seconds: int = 300
     resend_cooldown_seconds: int = 60
-    demo_otp: Optional[str] = None  # Only populated in mock/dev mode for automated testing!
+    delivery_channel: Optional[str] = None
+    demo_otp: Optional[str] = None  # Strictly populated ONLY during automated pytest (TESTING=True)
 
 
 class OTPVerifyRequest(BaseModel):

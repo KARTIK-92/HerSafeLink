@@ -163,19 +163,58 @@ async def send_otp(
     # Dispatch via notification provider
     notifier = get_notification_provider()
     msg = f"[{settings.BRAND_NAME}] Your verification code is {otp_code}. Valid for 5 minutes. Never share this code."
-    
-    if payload.channel == "phone":
-        await notifier.send_sms(payload.destination, msg)
-    else:
-        await notifier.send_email(payload.destination, f"{settings.BRAND_NAME} Verification Code", f"<p>{msg}</p>")
+    delivered_via: Optional[str] = None
 
-    # Always provide demo_otp so user verification is never blocked by nighttime TRAI telecom carrier rules or gateway outages
-    demo_otp = otp_code
+    if payload.channel == "phone":
+        sms_res = await notifier.send_sms(payload.destination, msg)
+        if sms_res.get("status") == "delivered":
+            delivered_via = "sms"
+        else:
+            wa_res = await notifier.send_whatsapp(
+                payload.destination,
+                "otp_verification",
+                {"otp": otp_code, "brand": settings.BRAND_NAME, "message": msg},
+            )
+            if wa_res.get("status") == "delivered":
+                delivered_via = "whatsapp"
+            elif not settings.TESTING:
+                err_reason = sms_res.get("error") or wa_res.get("error") or "SMS/WhatsApp gateway unavailable"
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail=f"Unable to send mobile OTP via SMS or WhatsApp ({err_reason})."
+                )
+    else:
+        email_html = (
+            f"<div style='font-family:sans-serif;max-width:480px;margin:0 auto;padding:20px'>"
+            f"<h2 style='color:#2B084D;margin-bottom:8px'>{settings.BRAND_NAME} Verification Code</h2>"
+            f"<p style='color:#334155'>Use the 6-digit code below to verify your email address:</p>"
+            f"<div style='font-size:28px;font-weight:800;letter-spacing:6px;padding:14px 20px;"
+            f"background:#FDF2F8;color:#BE185D;border-radius:10px;text-align:center;margin:16px 0'>{otp_code}</div>"
+            f"<p style='color:#64748b;font-size:13px'>Valid for {settings.OTP_EXPIRY_MINUTES} minutes. Never share this code with anyone.</p>"
+            f"</div>"
+        )
+        email_res = await notifier.send_email(
+            payload.destination,
+            f"{settings.BRAND_NAME} Verification Code: {otp_code}",
+            email_html,
+        )
+        if email_res.get("status") == "delivered":
+            delivered_via = "email"
+        elif not settings.TESTING:
+            err_reason = email_res.get("error") or "Email gateway unavailable"
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"Unable to send email OTP ({err_reason})."
+            )
+
+    demo_otp = otp_code if settings.TESTING else None
+    channel_label = "WhatsApp" if delivered_via == "whatsapp" else ("SMS" if delivered_via == "sms" else "Email")
     return OTPSendResponse(
         status="success",
-        message="If this contact is registered, a 6-digit code has been dispatched.",
+        message=f"A 6-digit verification code has been dispatched via {channel_label}.",
         expires_in_seconds=settings.OTP_EXPIRY_MINUTES * 60,
         resend_cooldown_seconds=settings.OTP_RESEND_COOLDOWN_SECONDS,
+        delivery_channel=delivered_via,
         demo_otp=demo_otp
     )
 
@@ -459,17 +498,49 @@ async def password_reset_request(
     otp_code, _ = otp_service.generate_and_store(payload.destination, "password_reset")
     notifier = get_notification_provider()
     msg = f"[{settings.BRAND_NAME}] Your password reset code is {otp_code}. Valid for 5 minutes. Do not share this code."
+    delivered_via: Optional[str] = None
 
     if payload.channel == "phone":
-        await notifier.send_sms(payload.destination, msg)
+        sms_res = await notifier.send_sms(payload.destination, msg)
+        if sms_res.get("status") == "delivered":
+            delivered_via = "sms"
+        else:
+            wa_res = await notifier.send_whatsapp(
+                payload.destination,
+                "otp_verification",
+                {"otp": otp_code, "brand": settings.BRAND_NAME, "message": msg},
+            )
+            if wa_res.get("status") == "delivered":
+                delivered_via = "whatsapp"
+            elif not settings.TESTING:
+                err_reason = sms_res.get("error") or wa_res.get("error") or "SMS/WhatsApp gateway unavailable"
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail=f"Unable to send reset code via SMS or WhatsApp ({err_reason})."
+                )
     else:
-        await notifier.send_email(payload.destination, f"{settings.BRAND_NAME} Password Reset", f"<p>{msg}</p>")
+        email_res = await notifier.send_email(
+            payload.destination,
+            f"{settings.BRAND_NAME} Password Reset Code: {otp_code}",
+            f"<p>{msg}</p>",
+        )
+        if email_res.get("status") == "delivered":
+            delivered_via = "email"
+        elif not settings.TESTING:
+            err_reason = email_res.get("error") or "Email gateway unavailable"
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=f"Unable to send reset email ({err_reason})."
+            )
 
-    return {
+    res_payload = {
         "status": "success",
-        "message": "If this contact is registered, a password reset code has been sent.",
-        "demo_otp": otp_code
+        "message": "A 6-digit password reset code has been sent.",
+        "delivery_channel": delivered_via,
     }
+    if settings.TESTING:
+        res_payload["demo_otp"] = otp_code
+    return res_payload
 
 
 @router.post("/password/reset-confirm")
