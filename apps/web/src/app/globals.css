@@ -12,6 +12,12 @@
     border-color: #E4E4E7;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
   body {
     color: var(--foreground);
     background: var(--background);

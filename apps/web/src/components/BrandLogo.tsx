@@ -6,14 +6,15 @@ interface BrandMarkProps {
   className?: string;
 }
 
-export function HerSafeLinkMark({ size = 34, className = "" }: BrandMarkProps) {
+export function HerSafeLinkMark({ size = 44, className = "" }: BrandMarkProps) {
   return (
     <img
       src="/logos/brand-emblem.png"
       alt="HerSafeLink emblem"
       width={size}
       height={size}
-      className={`object-contain ${className}`}
+      style={{ width: size, height: size }}
+      className={`object-contain shrink-0 ${className}`}
     />
   );
 }
@@ -27,7 +28,7 @@ interface BrandLogoProps {
 
 export function BrandLogo({
   href = "/",
-  size = 36,
+  size = 44,
   subtitle,
   textClassName = "text-[#2B084D]",
 }: BrandLogoProps) {
@@ -35,17 +36,16 @@ export function BrandLogo({
   const primaryWordClass = isLightText ? "text-white" : "text-[#2B084D]";
 
   const content = (
-    <span className="inline-flex items-center gap-2.5">
-      <HerSafeLinkMark size={size} className="shrink-0" />
+    <span className="inline-flex items-center gap-3">
+      <HerSafeLinkMark size={size} />
       <span className="flex flex-col">
-        <span className={`text-base font-extrabold tracking-tight leading-tight ${textClassName}`}>
+        <span className={`text-xl sm:text-[22px] font-extrabold tracking-tight leading-tight ${textClassName}`}>
           <span className={primaryWordClass}>Her</span>
           <span className="text-[#F5187E]">Safe</span>
           <span className={primaryWordClass}>Link</span>
-          <sup className="ml-0.5 text-[9px] font-semibold opacity-70">TM</sup>
         </span>
         {subtitle && (
-          <span className="hidden sm:inline-block text-[10px] font-medium tracking-wide text-neutral-500 -mt-0.5">
+          <span className="hidden sm:inline-block text-xs font-medium tracking-wide text-neutral-600 -mt-0.5">
             {subtitle}
           </span>
         )}
@@ -54,5 +54,5 @@ export function BrandLogo({
   );
 
   if (!href) return content;
-  return <Link href={href}>{content}</Link>;
+  return <Link href={href} className="inline-flex items-center focus:outline-none">{content}</Link>;
 }

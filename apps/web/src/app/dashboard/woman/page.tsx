@@ -260,8 +260,8 @@ export default function WomenDashboardPage() {
             <p className="text-lg font-semibold tracking-tight text-surface-950 pt-1">
               Rapid SOS Dispatch & Encrypted Radar Active
             </p>
-            <p className="text-xs text-surface-500 max-w-2xl leading-relaxed">
-              When triggered from your mobile device, HerSafeLink instantly dispatches verified community volunteers within 1 km, dials Emergency 112, and sends tamper-proof live tracking links to your registered emergency contacts.
+            <p className="text-sm text-surface-600 max-w-2xl leading-relaxed">
+              When triggered from your mobile device, HerSafeLink instantly dispatches verified community volunteers within 1 km, dials Emergency 112, and sends live tracking links with your name &amp; situation to your registered emergency contacts.
             </p>
           </div>
 
@@ -286,8 +286,8 @@ export default function WomenDashboardPage() {
                   {contacts.length} of 3 Registered
                 </span>
               </div>
-              <p className="text-xs text-surface-500 mt-1">
-                These contacts receive an automated SMS, WhatsApp, and live-tracking link the second an SOS is initiated.
+              <p className="text-sm text-surface-600 mt-1">
+                These contacts receive live tracking alerts (including automated Email alerts and quick WhatsApp/SMS links) the second SOS is triggered.
               </p>
             </div>
             <button
@@ -494,13 +494,13 @@ export default function WomenDashboardPage() {
               </div>
 
               <div>
-                <label className="block font-semibold text-surface-700 mb-1">Email Address (Optional)</label>
+                <label className="block font-semibold text-surface-700 mb-1">Email Address (Recommended for Instant Live SOS Alerts)</label>
                 <input
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
                   placeholder="contact@example.com"
-                  className="w-full rounded-lg border border-surface-300 px-3 py-2 text-xs focus:border-surface-900 focus:outline-hidden"
+                  className="w-full rounded-lg border border-surface-300 px-3 py-2 text-sm focus:border-surface-900 focus:outline-hidden"
                 />
               </div>
 

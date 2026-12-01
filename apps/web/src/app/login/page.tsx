@@ -132,16 +132,16 @@ export default function LoginPage() {
       <main className="mx-auto my-auto w-full max-w-md px-6 py-12">
         <div className="rounded-2xl border border-neutral-200 bg-white p-7 sm:p-9 shadow-sm space-y-6">
           <div className="space-y-1.5 text-center">
-            <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
+            <h1 className="text-2xl font-bold tracking-tight text-neutral-950">
               Sign In to HerSafeLink
             </h1>
-            <p className="text-xs text-neutral-500 leading-relaxed">
-              Access your emergency protection status or responder dashboard.
+            <p className="text-sm text-neutral-600 leading-relaxed">
+              Access your emergency protection status or volunteer dashboard.
             </p>
           </div>
 
           {/* Segmented Control */}
-          <div className="flex rounded-lg border border-neutral-200 bg-neutral-100 p-1 text-xs font-medium">
+          <div className="flex rounded-xl border border-neutral-200 bg-neutral-100 p-1 text-sm font-medium">
             <button
               type="button"
               onClick={() => {
@@ -254,21 +254,21 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading || (authMode === "otp" && !otpSent)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-950 py-3 text-xs font-semibold text-white shadow-sm hover:bg-neutral-800 transition-all active:scale-[0.99] disabled:opacity-50 mt-2"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2B084D] py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#3d0c6b] transition-all active:scale-[0.99] disabled:opacity-50 mt-2"
             >
               {loading ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
               ) : (
                 <>
                   Sign In
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </>
               )}
             </button>
           </form>
 
           <div className="border-t border-neutral-100 pt-4 text-center">
-            <p className="text-[11px] text-neutral-400 leading-relaxed font-mono">
+            <p className="text-xs text-neutral-500 leading-relaxed font-mono">
               Protected by Argon2id cryptographic hashing • DPDP Compliant
             </p>
           </div>

@@ -37,11 +37,8 @@ export default function VolunteerDashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [volProfile, setVolProfile] = useState<VolunteerProfileData | null>(null);
-  const [isAvailable, setIsAvailable] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
-  const [toggleLoading, setToggleLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
     loadVolunteerData();
@@ -60,7 +57,6 @@ export default function VolunteerDashboardPage() {
 
       const profileData = await apiRequest<VolunteerProfileData>("/volunteer/me");
       setVolProfile(profileData);
-      setIsAvailable(profileData.is_available);
     } catch (err: any) {
       setError(err.message || "Failed to load volunteer dashboard.");
       if (err.message?.includes("401") || err.message?.includes("credentials")) {
@@ -68,29 +64,6 @@ export default function VolunteerDashboardPage() {
       }
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleToggleAvailability = async () => {
-    setToggleLoading(true);
-    setError(null);
-    const nextState = !isAvailable;
-    try {
-      await apiRequest("/volunteer/availability", {
-        method: "POST",
-        body: JSON.stringify({ is_available: nextState, reason: "Web dashboard manual toggle" }),
-      });
-      setIsAvailable(nextState);
-      setSuccessMsg(
-        nextState
-          ? "Status updated to AVAILABLE. You will receive real-time push alerts when someone within 1 km calls for help."
-          : "Status updated to STANDBY. Real-time telemetry broadcast disabled."
-      );
-      setTimeout(() => setSuccessMsg(null), 4000);
-    } catch (err: any) {
-      setError(err.message || "Failed to update availability state.");
-    } finally {
-      setToggleLoading(false);
     }
   };
 
@@ -156,68 +129,32 @@ export default function VolunteerDashboardPage() {
           </div>
         )}
 
-        {successMsg && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs text-emerald-900">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
-            <span>{successMsg}</span>
-          </div>
-        )}
-
-        {/* Live Availability Switch Card */}
-        <div className="rounded-2xl border border-surface-200 bg-white p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span
-                className={`flex h-2.5 w-2.5 rounded-full ${
-                  isAvailable ? "bg-emerald-500 ring-4 ring-emerald-50" : "bg-surface-400"
-                }`}
-              />
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-surface-500">Dispatch Status</h2>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold border ${
-                  isAvailable
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                    : "bg-surface-100 border-surface-200 text-surface-600"
-                }`}
-              >
-                {isAvailable ? "ON-DUTY &bull; AVAILABLE" : "STANDBY &bull; OFFLINE"}
+        {/* Always-Ready Dispatch Radar Card */}
+        <div className="rounded-2xl border border-purple-200/80 bg-white p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-50" />
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-surface-600">Dispatch Status</h2>
+              <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800">
+                ALWAYS-READY RADAR
               </span>
             </div>
             <p className="text-lg font-semibold tracking-tight text-surface-950 pt-1">
-              {isAvailable ? "Active Emergency Dispatch Radar (1 km Radius)" : "Standby Mode — Location Tracking Ceased"}
+              Active Emergency Dispatch Radar (1 km Radius)
             </p>
-            <p className="text-xs text-surface-500 max-w-2xl leading-relaxed">
-              {isAvailable
-                ? "Your status is active. When a woman in distress triggers an SOS within 1 km of your coordinate, your phone receives high-priority dispatch telemetry with live turn-by-turn guidance."
-                : "You are currently inactive. Under India's DPDP Act, HerSafeLink never polls or stores your coordinates while you are in standby."}
+            <p className="text-sm text-surface-600 max-w-2xl leading-relaxed">
+              Your volunteer responder account is always ready on the HerSafeLink Volunteer Android app. When someone within 1 km triggers SOS, your notification bar alerts you—tap to Accept or Decline anytime.
             </p>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleToggleAvailability}
-              disabled={toggleLoading}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold shadow-xs transition active:scale-[0.98] ${
-                isAvailable
-                  ? "bg-surface-100 border border-surface-300 text-surface-800 hover:bg-surface-200"
-                  : "bg-surface-950 text-white hover:bg-surface-800"
-              }`}
+            <Link
+              href="/download"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2B084D] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#3d0c6b] transition active:scale-[0.98]"
             >
-              {toggleLoading ? (
-                <RefreshCw className="h-4 w-4 animate-spin" />
-              ) : isAvailable ? (
-                <>
-                  <Radio className="h-4 w-4 text-emerald-600" />
-                  Go Off-Duty (Standby)
-                </>
-              ) : (
-                <>
-                  <Radio className="h-4 w-4 text-surface-400" />
-                  Go On-Duty (Active)
-                </>
-              )}
-            </button>
+              <Smartphone className="h-4 w-4" />
+              Open / Download App
+            </Link>
           </div>
         </div>
 

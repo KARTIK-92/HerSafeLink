@@ -4,10 +4,10 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import {
-  Shield, ShieldCheck, HeartHandshake, MapPin, Radio, Bell, ArrowRight,
+  Shield, ShieldCheck, HeartHandshake, MapPin, Radio, ArrowRight,
   Lock, PhoneCall, AlertTriangle, CheckCircle2, ChevronDown,
-  Download, Smartphone, Compass, Clock, Eye, EyeOff, Zap, Users,
-  HelpCircle, FileCheck, ShieldAlert, Check
+  Download, Clock, Zap, Users, Menu, X,
+  FileCheck, ShieldAlert, Check
 } from "lucide-react";
 
 export default function HomePage() {
@@ -59,7 +59,7 @@ export default function HomePage() {
     },
     {
       q: "What happens if no verified volunteers are nearby when I trigger SOS?",
-      a: "Your safety is never left to chance. Even if no volunteer is nearby, your emergency activation immediately does two vital things: (1) Dispatches instant SMS, WhatsApp, and email alerts containing an unguessable live-tracking link to your up to 3 registered emergency contacts, and (2) Provides an immediate one-tap shortcut to connect directly with national emergency helpline 112."
+      a: "Your safety is never left to chance. Even if no volunteer is nearby, your emergency activation immediately dispatches an alert email with your name, situation, and live tracking link to your saved emergency contacts, lets you copy or share that link in one tap via WhatsApp/SMS, and provides an instant shortcut to call national emergency helpline 112."
     },
     {
       q: "Do my family members need to install an app to track my live location?",
@@ -68,79 +68,102 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-neutral-900 selection:bg-neutral-900 selection:text-white">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white text-neutral-900 selection:bg-neutral-900 selection:text-white">
       {/* Top Banner: Emergency Helpline Indicator */}
-      <div className="border-b border-neutral-100 bg-neutral-900 px-4 py-2 text-center text-xs font-medium text-neutral-300">
-        <span className="text-neutral-400">National Emergency Services:</span>{" "}
-        <a href="tel:112" className="font-semibold text-white underline underline-offset-2 hover:text-rose-400 ml-1">
-          Call 112 Directly
+      <div className="border-b border-neutral-800 bg-[#2B084D] px-3 py-2 text-center text-xs sm:text-sm font-medium text-purple-100">
+        <span className="text-purple-200">National Emergency:</span>{" "}
+        <a href="tel:112" className="font-semibold text-white underline underline-offset-2 hover:text-pink-300 ml-1">
+          Call 112
         </a>
-        <span className="mx-2 text-neutral-600">•</span>
-        <span>Women in Distress Helpline: <strong>1091</strong></span>
+        <span className="mx-2 text-purple-400">•</span>
+        <span>Women Helpline: <strong className="text-white">1091</strong></span>
       </div>
 
       {/* Main Header / Navigation */}
-      <header className="sticky top-0 z-50 w-full border-b border-neutral-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <BrandLogo subtitle="Be Safe. Get Help. Together." />
+      <header className="sticky top-0 z-50 w-full border-b border-neutral-200/80 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6 gap-3">
+          <BrandLogo size={44} subtitle="Be Safe. Get Help. Together." />
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-neutral-600">
-            <a href="#how-it-works" className="hover:text-neutral-950 transition-colors">How It Works</a>
-            <a href="#protection" className="hover:text-neutral-950 transition-colors">For Women</a>
-            <a href="#volunteers" className="hover:text-neutral-950 transition-colors">Volunteers</a>
-            <a href="#security" className="hover:text-neutral-950 transition-colors">Security & DPDP</a>
-            <a href="#downloads" className="hover:text-neutral-950 transition-colors">Download APKs</a>
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-neutral-600">
+            <a href="#how-it-works" className="hover:text-[#2B084D] transition-colors">How It Works</a>
+            <a href="#protection" className="hover:text-[#2B084D] transition-colors">For Women</a>
+            <a href="#volunteers" className="hover:text-[#2B084D] transition-colors">Volunteers</a>
+            <a href="#security" className="hover:text-[#2B084D] transition-colors">Security &amp; DPDP</a>
+            <a href="#downloads" className="hover:text-[#2B084D] transition-colors">Download APKs</a>
           </nav>
 
           {/* Action CTAs */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href="/login"
-              className="text-xs font-semibold text-neutral-600 hover:text-neutral-950 px-3 py-1.5 rounded-md hover:bg-neutral-100 transition-colors"
+              className="hidden sm:inline-flex text-sm font-semibold text-neutral-700 hover:text-neutral-950 px-3.5 py-2 rounded-lg hover:bg-neutral-100 transition-colors"
             >
               Sign In
             </Link>
             <Link
               href="/register?role=woman"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-neutral-800 transition-all active:scale-[0.98]"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-[#2B084D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#3d0c6b] transition-all active:scale-[0.98]"
             >
               Get Protected
-              <ArrowRight className="h-3 w-3" />
+              <ArrowRight className="h-4 w-4" />
             </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              className="lg:hidden inline-flex items-center justify-center rounded-lg border border-neutral-200 p-2 text-neutral-700 hover:bg-neutral-100"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-neutral-200 bg-white px-6 py-4 space-y-3 text-sm font-medium text-neutral-700">
+            <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-[#2B084D]">How It Works</a>
+            <a href="#protection" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-[#2B084D]">For Women</a>
+            <a href="#volunteers" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-[#2B084D]">Volunteers</a>
+            <a href="#security" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-[#2B084D]">Security &amp; DPDP</a>
+            <a href="#downloads" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-[#2B084D]">Download APKs</a>
+            <div className="pt-2 border-t border-neutral-100 flex items-center gap-3">
+              <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="flex-1 text-center rounded-xl border border-neutral-200 py-2 font-semibold text-neutral-800">Sign In</Link>
+              <Link href="/register?role=woman" onClick={() => setMobileMenuOpen(false)} className="flex-1 text-center rounded-xl bg-[#2B084D] py-2 font-semibold text-white">Get Protected</Link>
+            </div>
+          </div>
+        )}
       </header>
 
-      <main className="flex-1">
+      <main className="flex-1 w-full max-w-full overflow-x-hidden">
         {/* ========================================================================= */}
         {/* 1. HERO SECTION                                                           */}
         {/* ========================================================================= */}
-        <section className="relative pt-16 pb-20 md:pt-24 md:pb-28 overflow-hidden">
-          <div className="mx-auto max-w-6xl px-6">
+        <section className="relative pt-12 pb-16 sm:pt-20 sm:pb-24 overflow-hidden bg-gradient-to-b from-purple-50/40 via-white to-white">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-3xl space-y-6">
               {/* Status Chip */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[11px] font-medium text-neutral-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Verified Community Emergency Network • DPDP Act Compliant</span>
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 shadow-xs">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span>Verified Emergency Network • DPDP Compliant</span>
               </div>
 
               {/* Master Headline */}
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl text-neutral-950 leading-[1.08]">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-neutral-950 leading-[1.08]">
                 Help should never be too far away.
               </h1>
 
               {/* Editorial Subtitle */}
               <p className="text-base sm:text-lg text-neutral-600 leading-relaxed font-normal max-w-2xl">
                 When official emergency assistance is minutes away, a verified person nearby can arrive in seconds.
-                HerSafeLink pairs instant encrypted family tracking with 1 km PostGIS community volunteer dispatch.
+                HerSafeLink pairs instant encrypted family tracking with 1 km community volunteer dispatch.
               </p>
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <Link
                   href="/register?role=woman"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-950 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-neutral-800 transition-all active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5187E] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#d9126d] transition-all active:scale-[0.98]"
                 >
                   Register for Protection
                   <ArrowRight className="h-4 w-4" />
@@ -150,13 +173,13 @@ export default function HomePage() {
                   href="/register?role=volunteer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 transition-all active:scale-[0.98]"
                 >
-                  <HeartHandshake className="h-4 w-4 text-neutral-500" />
-                  Join as Volunteer Responder
+                  <HeartHandshake className="h-4 w-4 text-[#2B084D]" />
+                  Join as Volunteer
                 </Link>
 
                 <Link
                   href="/download"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 transition-colors"
                 >
                   <Download className="h-4 w-4" />
                   Download APKs (v1.0.0)
@@ -164,17 +187,17 @@ export default function HomePage() {
               </div>
 
               {/* Key Trust Signals */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-neutral-100 text-xs text-neutral-500">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-neutral-200/80 text-sm text-neutral-600">
                 <div className="flex items-center gap-2">
-                  <Lock className="h-4 w-4 text-neutral-400 shrink-0" />
+                  <Lock className="h-4 w-4 text-[#2B084D] shrink-0" />
                   <span>Zero 24/7 background tracking</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-neutral-400 shrink-0" />
-                  <span>Government ID & Liveness vetted</span>
+                  <ShieldCheck className="h-4 w-4 text-[#2B084D] shrink-0" />
+                  <span>Verified identity &amp; role checks</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <PhoneCall className="h-4 w-4 text-neutral-400 shrink-0" />
+                  <PhoneCall className="h-4 w-4 text-[#F5187E] shrink-0" />
                   <span>Instant 112 police integration</span>
                 </div>
               </div>
@@ -182,21 +205,20 @@ export default function HomePage() {
 
             {/* ========================================================================= */}
             {/* INTERACTIVE EMERGENCY PROTOCOL SIMULATOR                                  */}
-            {/* Handcrafted component allowing user to experience all 3 perspectives     */}
             {/* ========================================================================= */}
-            <div className="mt-14 rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 sm:p-6 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-200/80 pb-4">
+            <div className="mt-14 rounded-2xl border border-neutral-200 bg-neutral-50/80 p-5 sm:p-7 shadow-sm">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-200/80 pb-5">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#F5187E]">
                     Live System Demonstration
                   </p>
-                  <h3 className="text-sm font-semibold text-neutral-950 mt-0.5">
+                  <h3 className="text-base font-bold text-neutral-950 mt-0.5">
                     Experience the 3 Synchronized Perspectives
                   </h3>
                 </div>
 
                 {/* Perspective Switcher */}
-                <div className="flex rounded-lg border border-neutral-200 bg-white p-1 text-xs font-medium">
+                <div className="grid grid-cols-1 sm:inline-flex w-full sm:w-auto rounded-xl border border-neutral-200 bg-white p-1.5 gap-1 text-xs sm:text-sm font-medium">
                   <button
                     type="button"
                     onClick={() => setActiveTab("woman")}
@@ -239,31 +261,31 @@ export default function HomePage() {
                 {activeTab === "woman" && (
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                     <div className="md:col-span-7 space-y-4">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-800">
                         <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
                         One-Handed Mobile Activation
                       </div>
-                      <h4 className="text-xl font-bold tracking-tight text-neutral-950">
+                      <h4 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-950">
                         {sosActive ? "Emergency Active — Dispatch in Progress" : "Hold Button for 1.5 Seconds to Test SOS"}
                       </h4>
-                      <p className="text-xs text-neutral-600 leading-relaxed">
+                      <p className="text-sm text-neutral-600 leading-relaxed">
                         {sosActive
-                          ? "Your high-precision GPS coordinates are now streaming to registered family members and vetted responders within 1,000 meters. Emergency helpline 112 is armed."
-                          : "To prevent accidental triggers in bags or pockets, HerSafeLink requires a deliberate 1.5-second hold with haptic confirmation before triggering the incident."}
+                          ? "Your high-precision GPS coordinates are now streaming to registered family members and vetted volunteers within 1,000 meters. Emergency helpline 112 is armed."
+                          : "To prevent accidental triggers in bags or pockets, HerSafeLink supports a deliberate 1.5-second hold with haptic confirmation before triggering the incident."}
                       </p>
 
-                      <div className="space-y-2 pt-2 text-xs">
+                      <div className="space-y-2.5 pt-2 text-sm">
                         <div className="flex items-center gap-2 text-neutral-700">
                           <CheckCircle2 className={`h-4 w-4 ${sosActive ? "text-emerald-600" : "text-neutral-300"}`} />
                           <span>GPS Accuracy: ±6 meters (Hardware High-Res Fix)</span>
                         </div>
                         <div className="flex items-center gap-2 text-neutral-700">
                           <CheckCircle2 className={`h-4 w-4 ${sosActive ? "text-emerald-600" : "text-neutral-300"}`} />
-                          <span>3 Emergency Contacts Dispatched via SMS, WhatsApp & Email</span>
+                          <span>Emergency Contacts Alerted with Name, Situation &amp; Live Link</span>
                         </div>
                         <div className="flex items-center gap-2 text-neutral-700">
                           <CheckCircle2 className={`h-4 w-4 ${sosActive ? "text-emerald-600" : "text-neutral-300"}`} />
-                          <span>PostGIS Radius Scan: 14 Volunteers Notified within 1 km</span>
+                          <span>1 km Proximity Radar: Nearby Verified Volunteers Notified</span>
                         </div>
                       </div>
 
@@ -275,7 +297,7 @@ export default function HomePage() {
                               setSosActive(false);
                               setVolunteerAccepted(false);
                             }}
-                            className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 shadow-sm"
+                            className="rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 shadow-sm"
                           >
                             Cancel Emergency (Revokes All Links)
                           </button>
@@ -296,7 +318,7 @@ export default function HomePage() {
                             className="relative flex h-32 w-32 items-center justify-center rounded-full bg-rose-600 text-white shadow-lg shadow-rose-600/20 active:scale-95 transition-all select-none mx-auto"
                           >
                             {/* Radial progress ring */}
-                            <svg className="absolute inset-0 h-full w-full -rotate-90">
+                            <svg viewBox="0 0 128 128" className="absolute inset-0 h-full w-full -rotate-90">
                               <circle
                                 cx="64"
                                 cy="64"
@@ -321,8 +343,8 @@ export default function HomePage() {
                               {isHolding ? `${Math.round(holdingProgress)}%` : "SOS"}
                             </span>
                           </button>
-                          <p className="text-[11px] text-neutral-500 font-mono">
-                            Press & hold button to simulate trigger
+                          <p className="text-xs text-neutral-600 font-mono">
+                            Press &amp; hold button to simulate trigger
                           </p>
                         </div>
                       ) : (
@@ -331,14 +353,14 @@ export default function HomePage() {
                             <Radio className="h-6 w-6" />
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-neutral-900">SOS Signal Broadcasting</p>
-                            <p className="text-xs text-neutral-500 font-mono mt-0.5">Token: 256-Bit Ephemeral SHA</p>
+                            <p className="text-base font-bold text-neutral-900">SOS Signal Broadcasting</p>
+                            <p className="text-xs text-neutral-600 font-mono mt-0.5">Token: 256-Bit Ephemeral SHA</p>
                           </div>
                           <a
                             href="tel:112"
-                            className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-neutral-950 py-2.5 text-xs font-bold text-white hover:bg-neutral-800"
+                            className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-neutral-950 py-2.5 text-sm font-bold text-white hover:bg-neutral-800"
                           >
-                            <PhoneCall className="h-3.5 w-3.5 text-rose-400" />
+                            <PhoneCall className="h-4 w-4 text-rose-400" />
                             Direct Call 112
                           </a>
                         </div>
@@ -347,33 +369,33 @@ export default function HomePage() {
                   </div>
                 )}
 
-                {/* --- TAB 2: NEARBY VOLUNTEER RESPONDER VIEW --- */}
+                {/* --- TAB 2: NEARBY VOLUNTEER VIEW --- */}
                 {activeTab === "volunteer" && (
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                     <div className="md:col-span-7 space-y-4">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
                         <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                         Privacy-Preserving Distance Alert
                       </div>
-                      <h4 className="text-xl font-bold tracking-tight text-neutral-950">
+                      <h4 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-950">
                         {volunteerAccepted
                           ? "Dispatch Accepted — Turn-by-Turn Route Unlocked"
-                          : "Zero PII Lock-Screen Proximity Ping"}
+                          : "Zero PII Notification-Bar Proximity Ping"}
                       </h4>
-                      <p className="text-xs text-neutral-600 leading-relaxed">
+                      <p className="text-sm text-neutral-600 leading-relaxed">
                         {volunteerAccepted
-                          ? "Authorized responders see the safest route to victim's coordinates. Maximum 3 responders per incident to prevent crowding. Always accompany with police presence."
-                          : "Volunteers see only approximate distance (e.g. '~210m away') and incident status. The victim's exact coordinates and name are completely concealed until a volunteer explicitly accepts dispatch."}
+                          ? "Authorized volunteers see the live OpenStreetMap and Google Maps route to the victim's coordinates. Maximum 3 responders per incident prevent crowding."
+                          : "Volunteers see only approximate distance (e.g. '~210m away') and incident status. Exact coordinates remain hidden until a volunteer explicitly taps Accept."}
                       </p>
 
-                      <div className="space-y-2 pt-2 text-xs">
+                      <div className="space-y-2.5 pt-2 text-sm">
                         <div className="flex items-center gap-2 text-neutral-700">
                           <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-                          <span>Proximity Match: 210 meters away (approx. 2 min walking distance)</span>
+                          <span>Proximity Match: 210 meters away (approx. 2 min walking)</span>
                         </div>
                         <div className="flex items-center gap-2 text-neutral-700">
                           <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-                          <span>Victim Identity Protection: Name and photo concealed on lock screen</span>
+                          <span>Victim Privacy: Exact coordinates concealed before acceptance</span>
                         </div>
                         <div className="flex items-center gap-2 text-neutral-700">
                           <Check className="h-4 w-4 text-emerald-600 shrink-0" />
@@ -384,10 +406,10 @@ export default function HomePage() {
 
                     <div className="md:col-span-5 p-5 rounded-xl border border-neutral-200 bg-neutral-50 space-y-4">
                       <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
-                        <span className="text-[11px] font-mono font-semibold uppercase text-neutral-500">
-                          Volunteer Push Notification
+                        <span className="text-xs font-mono font-semibold uppercase text-neutral-600">
+                          Volunteer Notification
                         </span>
-                        <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                        <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />
                       </div>
 
                       <div className="space-y-2">
@@ -395,38 +417,38 @@ export default function HomePage() {
                           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-rose-600 font-bold text-xs">
                             !
                           </span>
-                          <span className="text-xs font-bold text-neutral-900">DISTRESS ALERT NEAR YOU</span>
+                          <span className="text-sm font-bold text-neutral-900">DISTRESS ALERT NEAR YOU</span>
                         </div>
-                        <p className="text-xs text-neutral-600">
-                          A person needs assistance approximately <strong>210 meters</strong> from your location near MG Road.
+                        <p className="text-sm text-neutral-600">
+                          Someone needs immediate help approximately <strong>210 meters</strong> from your location.
                         </p>
                       </div>
 
                       {!volunteerAccepted ? (
-                        <div className="flex gap-2 pt-2">
+                        <div className="flex gap-2.5 pt-2">
                           <button
                             type="button"
                             onClick={() => setVolunteerAccepted(true)}
-                            className="flex-1 rounded-lg bg-neutral-950 py-2.5 text-xs font-semibold text-white hover:bg-neutral-800 shadow-sm transition-all"
+                            className="flex-1 rounded-xl bg-[#2B084D] py-2.5 text-sm font-semibold text-white hover:bg-[#3d0c6b] shadow-sm transition-all"
                           >
-                            Accept & View Route
+                            Accept &amp; View Route
                           </button>
                           <button
                             type="button"
                             onClick={() => setVolunteerAccepted(false)}
-                            className="px-3 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-600 hover:bg-neutral-100"
+                            className="px-4 rounded-xl border border-neutral-200 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
                           >
                             Decline
                           </button>
                         </div>
                       ) : (
-                        <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs space-y-2">
-                          <div className="flex items-center justify-between font-semibold text-emerald-800">
+                        <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-sm space-y-2">
+                          <div className="flex items-center justify-between font-semibold text-emerald-900">
                             <span>Dispatch Confirmed</span>
                             <span>ETA: 1 min 45 sec</span>
                           </div>
-                          <p className="text-[11px] text-emerald-700 leading-relaxed">
-                            Turn-by-turn guidance open. Remember: act as a peaceful deterrent and stay in communication with emergency services.
+                          <p className="text-xs text-emerald-800 leading-relaxed">
+                            Turn-by-turn guidance unlocked. Stay peaceful and coordinate with official 112 responders.
                           </p>
                         </div>
                       )}
@@ -438,29 +460,28 @@ export default function HomePage() {
                 {activeTab === "family" && (
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                     <div className="md:col-span-7 space-y-4">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 border border-neutral-200 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-800">
-                        <MapPin className="h-3.5 w-3.5 text-neutral-600" />
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-purple-50 border border-purple-200 px-3 py-1 text-xs font-semibold text-purple-900">
+                        <MapPin className="h-3.5 w-3.5 text-[#2B084D]" />
                         Ephemeral Web Tracking Portal
                       </div>
-                      <h4 className="text-xl font-bold tracking-tight text-neutral-950">
+                      <h4 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-950">
                         Instant Live-Tracking Without App Installation
                       </h4>
-                      <p className="text-xs text-neutral-600 leading-relaxed">
-                        Emergency contacts receive an SMS and WhatsApp message with a secure link:
-                        <code className="block mt-1 font-mono text-[11px] bg-neutral-100 p-1.5 rounded text-neutral-800">
-                          https://hersafelink.vercel.app/t/sec-48192a7f...
+                      <p className="text-sm text-neutral-600 leading-relaxed">
+                        Emergency contacts automatically receive an alert email with her name, situation, and live link (plus 1-tap WhatsApp, SMS &amp; Copy Link sharing):
+                        <code className="block mt-2 font-mono text-xs bg-neutral-100 p-2 rounded-lg text-neutral-800 break-all">
+                          https://safelink-api-zuiu.onrender.com/t/sec-48192a7f...
                         </code>
-                        Opening this link renders real-time coordinates, battery level, accuracy radius, and direct contact buttons.
                       </p>
 
-                      <div className="space-y-2 pt-2 text-xs">
+                      <div className="space-y-2.5 pt-2 text-sm">
                         <div className="flex items-center gap-2 text-neutral-700">
                           <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-                          <span>No installation or account needed for family members</span>
+                          <span>No app installation or login needed for family members</span>
                         </div>
                         <div className="flex items-center gap-2 text-neutral-700">
                           <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-                          <span>Automated 5-second polling keeps coordinates fresh</span>
+                          <span>Auto-refreshing 4-second live map telemetry</span>
                         </div>
                         <div className="flex items-center gap-2 text-neutral-700">
                           <Check className="h-4 w-4 text-emerald-600 shrink-0" />
@@ -475,21 +496,21 @@ export default function HomePage() {
                           <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-pulse" />
                           <span className="text-xs font-bold text-neutral-900">INCIDENT TRACKING</span>
                         </div>
-                        <span className="text-[11px] font-mono text-neutral-500">Live • 4s ago</span>
+                        <span className="text-xs font-mono text-neutral-500">Live • 4s ago</span>
                       </div>
 
-                      <div className="rounded-lg bg-white p-3 border border-neutral-200 space-y-1.5">
+                      <div className="rounded-lg bg-white p-3.5 border border-neutral-200 space-y-1.5">
                         <p className="text-xs font-semibold text-neutral-800">Coordinates:</p>
-                        <p className="text-[11px] font-mono text-neutral-600">12.9716° N, 77.5946° E (±5m accuracy)</p>
+                        <p className="text-xs font-mono text-neutral-600">12.9716° N, 77.5946° E (±5m accuracy)</p>
                         <p className="text-xs font-semibold text-neutral-800 pt-1">Active Responders:</p>
-                        <p className="text-xs text-emerald-700 font-medium">1 verified volunteer en route (180m away)</p>
+                        <p className="text-sm text-emerald-700 font-medium">1 verified volunteer en route (180m away)</p>
                       </div>
 
                       <a
                         href="tel:112"
-                        className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-rose-600 py-2.5 text-xs font-bold text-white hover:bg-rose-700 shadow-sm"
+                        className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-rose-600 py-2.5 text-sm font-bold text-white hover:bg-rose-700 shadow-sm"
                       >
-                        <PhoneCall className="h-3.5 w-3.5" />
+                        <PhoneCall className="h-4 w-4" />
                         Call Police 112 on Behalf of Victim
                       </a>
                     </div>
@@ -526,7 +547,7 @@ export default function HomePage() {
                   <Clock className="h-5 w-5 text-neutral-400" />
                 </div>
                 <h3 className="text-xl font-bold text-neutral-950">Official Response Delay</h3>
-                <ul className="space-y-4 text-xs text-neutral-600">
+                <ul className="space-y-4 text-sm text-neutral-600">
                   <li className="flex items-start gap-3">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600 font-bold text-xs mt-0.5">✕</span>
                     <span><strong>10–20 Minute Arrival Time:</strong> Police units and ambulances must navigate traffic and dispatch queues.</span>
@@ -543,20 +564,20 @@ export default function HomePage() {
               </div>
 
               {/* The HerSafeLink Protocol */}
-              <div className="rounded-2xl border border-neutral-900 bg-neutral-950 text-white p-8 space-y-6 shadow-md">
+              <div className="rounded-2xl border border-[#2B084D] bg-[#160529] text-white p-8 space-y-6 shadow-md">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">The HerSafeLink Solution</span>
                   <Zap className="h-5 w-5 text-emerald-400" />
                 </div>
                 <h3 className="text-xl font-bold text-white">Verified Proximity Assistance</h3>
-                <ul className="space-y-4 text-xs text-neutral-300">
+                <ul className="space-y-4 text-sm text-neutral-200">
                   <li className="flex items-start gap-3">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-emerald-400 font-bold text-xs mt-0.5">✓</span>
                     <span><strong>2–4 Minute Human Arrival:</strong> Verified volunteers within 1,000 meters can reach the scene before distant assistance arrives.</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-emerald-400 font-bold text-xs mt-0.5">✓</span>
-                    <span><strong>One Silent 1.5-Second Hold:</strong> No talking or dialing needed. GPS fix, family alert, and volunteer search trigger simultaneously.</span>
+                    <span><strong>One-Tap / 1.5s Silent Hold:</strong> No talking or dialing needed. GPS fix, family live-link email, and volunteer radar trigger together.</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-emerald-400 font-bold text-xs mt-0.5">✓</span>
@@ -587,22 +608,22 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="rounded-2xl border border-neutral-200 bg-white p-7 space-y-4 hover:border-neutral-300 transition-colors">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100 text-neutral-900 font-bold font-mono text-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-[#F5187E] font-bold font-mono text-sm">
                   01
                 </div>
                 <h3 className="text-lg font-bold text-neutral-950">Zero 24/7 Background Tracking</h3>
-                <p className="text-xs text-neutral-600 leading-relaxed">
-                  We believe location privacy is sacred. Women on HerSafeLink are never tracked continuously. The GPS hardware engine remains completely dormant until an active emergency is intentionally triggered.
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  We believe location privacy is sacred. Women on HerSafeLink are never tracked continuously. The GPS hardware engine remains dormant until an active emergency is intentionally triggered.
                 </p>
               </div>
 
               <div className="rounded-2xl border border-neutral-200 bg-white p-7 space-y-4 hover:border-neutral-300 transition-colors">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100 text-neutral-900 font-bold font-mono text-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-[#2B084D] font-bold font-mono text-sm">
                   02
                 </div>
                 <h3 className="text-lg font-bold text-neutral-950">Lock-Screen Privacy Shield</h3>
-                <p className="text-xs text-neutral-600 leading-relaxed">
-                  Nearby volunteers never see a victim&apos;s name, photo, or coordinates on initial notification. They only see an approximate distance (e.g. ~250m) and can unlock the map only after verified acceptance.
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  Nearby volunteers never see a victim&apos;s name, photo, or coordinates on initial notification. They see approximate distance (e.g. ~250m) and unlock the map only after accepting.
                 </p>
               </div>
 
@@ -611,8 +632,8 @@ export default function HomePage() {
                   03
                 </div>
                 <h3 className="text-lg font-bold text-neutral-950">Instant Ephemeral Revocation</h3>
-                <p className="text-xs text-neutral-600 leading-relaxed">
-                  When you tap &ldquo;Cancel Emergency&rdquo;, all tracking tokens are cryptographically shredded. Active links sent to family and responders immediately deny all further location access.
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  When you tap &ldquo;Cancel Emergency&rdquo;, all tracking tokens are cryptographically revoked. Active links sent to family and volunteers immediately stop exposing location access.
                 </p>
               </div>
             </div>
@@ -637,55 +658,55 @@ export default function HomePage() {
                   HerSafeLink is designed for community safety: shopkeepers, evening walkers, students, and neighbors willing to offer presence and assistance.
                 </p>
 
-                <div className="space-y-3 text-xs text-neutral-700">
+                <div className="space-y-3.5 text-sm text-neutral-700">
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>One-Tap Availability:</strong> Toggle between Available and Off-Duty whenever you are busy or sleeping.</span>
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-1" />
+                    <span><strong>Always-Ready Notification Radar:</strong> No manual toggles needed—receive alerts directly in your Android notification bar and simply Accept or Decline.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-1" />
                     <span><strong>Strict Code of Conduct:</strong> Volunteers are peaceful civilian escorts and visual deterrents, never vigilantes. Always call 112.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>100% Free Mobile App:</strong> Zero subscription fees or ads for community responders.</span>
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-1" />
+                    <span><strong>100% Free Mobile App:</strong> Zero subscription fees or ads for community volunteers.</span>
                   </div>
                 </div>
 
                 <div className="pt-2">
                   <Link
                     href="/register?role=volunteer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-neutral-950 px-5 py-3 text-xs font-semibold text-white hover:bg-neutral-800 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#2B084D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3d0c6b] transition-colors"
                   >
                     Register as a Volunteer
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </div>
 
               <div className="lg:col-span-6">
                 <div className="rounded-2xl border border-neutral-200 bg-white p-8 space-y-6 shadow-sm">
-                  <h3 className="text-base font-bold text-neutral-950">Volunteer Vetting Checklist</h3>
-                  <div className="space-y-4 text-xs">
-                    <div className="flex items-center justify-between p-3 rounded-lg bg-neutral-50 border border-neutral-100">
+                  <h3 className="text-lg font-bold text-neutral-950">Volunteer Vetting Checklist</h3>
+                  <div className="space-y-3.5 text-sm">
+                    <div className="flex items-center justify-between p-3.5 rounded-lg bg-neutral-50 border border-neutral-100">
                       <span className="font-medium text-neutral-800">1. Age Requirement (18+)</span>
-                      <span className="text-emerald-700 font-semibold font-mono">Mandatory</span>
+                      <span className="text-emerald-700 font-semibold font-mono text-xs">Mandatory</span>
                     </div>
-                    <div className="flex items-center justify-between p-3 rounded-lg bg-neutral-50 border border-neutral-100">
-                      <span className="font-medium text-neutral-800">2. Dual OTP Phone & Email Check</span>
-                      <span className="text-emerald-700 font-semibold font-mono">Mandatory</span>
+                    <div className="flex items-center justify-between p-3.5 rounded-lg bg-neutral-50 border border-neutral-100">
+                      <span className="font-medium text-neutral-800">2. Phone &amp; Email OTP Check</span>
+                      <span className="text-emerald-700 font-semibold font-mono text-xs">Mandatory</span>
                     </div>
-                    <div className="flex items-center justify-between p-3 rounded-lg bg-neutral-50 border border-neutral-100">
+                    <div className="flex items-center justify-between p-3.5 rounded-lg bg-neutral-50 border border-neutral-100">
                       <span className="font-medium text-neutral-800">3. Government ID Verification (Aadhaar / DL)</span>
-                      <span className="text-emerald-700 font-semibold font-mono">DigiLocker / e-KYC</span>
+                      <span className="text-emerald-700 font-semibold font-mono text-xs">e-KYC</span>
                     </div>
-                    <div className="flex items-center justify-between p-3 rounded-lg bg-neutral-50 border border-neutral-100">
+                    <div className="flex items-center justify-between p-3.5 rounded-lg bg-neutral-50 border border-neutral-100">
                       <span className="font-medium text-neutral-800">4. Live Facial Biometric Anti-Spoofing</span>
-                      <span className="text-emerald-700 font-semibold font-mono">Passed</span>
+                      <span className="text-emerald-700 font-semibold font-mono text-xs">Verified</span>
                     </div>
                   </div>
-                  <p className="text-[11px] text-neutral-500 italic">
-                    *Verification guarantees that every active responder on HerSafeLink has an accountable, authenticated identity.
+                  <p className="text-xs text-neutral-500 italic">
+                    *Verification guarantees that every active volunteer on HerSafeLink has an accountable, authenticated identity.
                   </p>
                 </div>
               </div>
@@ -712,34 +733,34 @@ export default function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="rounded-xl border border-neutral-200 p-5 space-y-2.5">
-                <Lock className="h-5 w-5 text-neutral-700" />
-                <h4 className="text-sm font-bold text-neutral-950">Argon2id Hashing</h4>
-                <p className="text-xs text-neutral-600 leading-relaxed">
+              <div className="rounded-xl border border-neutral-200 p-6 space-y-2.5">
+                <Lock className="h-5 w-5 text-[#2B084D]" />
+                <h4 className="text-base font-bold text-neutral-950">Argon2id Hashing</h4>
+                <p className="text-sm text-neutral-600 leading-relaxed">
                   Passwords and OTP hashes are secured using memory-hard Argon2id cryptography.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-neutral-200 p-5 space-y-2.5">
-                <FileCheck className="h-5 w-5 text-neutral-700" />
-                <h4 className="text-sm font-bold text-neutral-950">Right to Portability</h4>
-                <p className="text-xs text-neutral-600 leading-relaxed">
+              <div className="rounded-xl border border-neutral-200 p-6 space-y-2.5">
+                <FileCheck className="h-5 w-5 text-[#2B084D]" />
+                <h4 className="text-base font-bold text-neutral-950">Right to Portability</h4>
+                <p className="text-sm text-neutral-600 leading-relaxed">
                   Export your full account history and audit trail anytime via <code>GET /users/me/export</code>.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-neutral-200 p-5 space-y-2.5">
-                <ShieldAlert className="h-5 w-5 text-neutral-700" />
-                <h4 className="text-sm font-bold text-neutral-950">Right to Erasure</h4>
-                <p className="text-xs text-neutral-600 leading-relaxed">
+              <div className="rounded-xl border border-neutral-200 p-6 space-y-2.5">
+                <ShieldAlert className="h-5 w-5 text-[#F5187E]" />
+                <h4 className="text-base font-bold text-neutral-950">Right to Erasure</h4>
+                <p className="text-sm text-neutral-600 leading-relaxed">
                   One-tap cryptographic PII shredding removes all identifying records from our database.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-neutral-200 p-5 space-y-2.5">
-                <ShieldCheck className="h-5 w-5 text-neutral-700" />
-                <h4 className="text-sm font-bold text-neutral-950">Strict ASGI Security</h4>
-                <p className="text-xs text-neutral-600 leading-relaxed">
+              <div className="rounded-xl border border-neutral-200 p-6 space-y-2.5">
+                <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                <h4 className="text-base font-bold text-neutral-950">Strict ASGI Security</h4>
+                <p className="text-sm text-neutral-600 leading-relaxed">
                   HSTS, Content Security Policy, and X-Content-Type-Options headers enforced on every response.
                 </p>
               </div>
@@ -750,84 +771,93 @@ export default function HomePage() {
         {/* ========================================================================= */}
         {/* 6. DIRECT APK DOWNLOAD STRIP                                              */}
         {/* ========================================================================= */}
-        <section id="downloads" className="py-20 border-t border-neutral-200 bg-neutral-950 text-white">
+        <section id="downloads" className="py-20 border-t border-neutral-200 bg-gradient-to-br from-[#140324] via-[#1c0633] to-neutral-950 text-white">
           <div className="mx-auto max-w-6xl px-6">
-            <div className="max-w-2xl space-y-3 mb-12">
-              <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 font-mono">
-                Native Release Builds
-              </span>
-              <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                Download the HerSafeLink Mobile Apps.
-              </h2>
-              <p className="text-neutral-400 text-sm leading-relaxed">
-                Install our official Android APK packages directly from this website. No third-party app store accounts required.
-              </p>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div className="max-w-2xl space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-pink-300 font-mono">
+                  Native Release Builds
+                </span>
+                <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Download the HerSafeLink Mobile Apps.
+                </h2>
+                <p className="text-purple-100/80 text-base leading-relaxed">
+                  Install our official Android APK packages directly from this website. No third-party app store accounts required.
+                </p>
+              </div>
+              <Link
+                href="/download"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              >
+                Full Install Guide
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Women APK */}
-              <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6 flex flex-col justify-between space-y-6">
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3.5">
+              <div className="rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm p-7 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
                     <img
                       src="/logos/women-app-icon.png"
                       alt="HerSafeLink Women App Icon"
-                      className="h-12 w-12 rounded-xl shadow-md shrink-0"
+                      className="h-14 w-14 rounded-2xl shadow-md shrink-0"
                     />
                     <div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-950 border border-rose-800 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
-                        <Shield className="h-3 w-3 text-rose-400" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-950/90 border border-rose-700 px-3 py-0.5 text-xs font-semibold text-rose-200">
+                        <Shield className="h-3.5 w-3.5 text-rose-400" />
                         Women App (For Women &amp; Girls)
                       </span>
-                      <h3 className="text-lg font-bold text-white mt-1">HerSafeLink</h3>
+                      <h3 className="text-xl font-bold text-white mt-1">HerSafeLink</h3>
                     </div>
                   </div>
-                  <p className="text-xs text-neutral-400 leading-relaxed">
-                    Minimal, battery-efficient, single-screen emergency activation. Zero tracking in standby. Includes 1.5s haptic button and 112 speed-dial.
+                  <p className="text-sm text-neutral-300 leading-relaxed">
+                    Rapid SOS trigger with live GPS, automatic emergency contact email alerts containing your name &amp; live link, 1-tap WhatsApp/SMS &amp; Copy Link sharing, and direct 112 speed-dial.
                   </p>
-                  <p className="text-[11px] font-mono text-neutral-500">Version 1.0.0 • Android 8.0+ • APK Release</p>
+                  <p className="text-xs font-mono text-neutral-400">Version 1.0.0 • Android 8.0+ • APK (~21.9 MB)</p>
                 </div>
 
                 <div>
                   <a
                     href="/downloads/hersafelink-women.apk"
                     download="HerSafeLink-Women-v1.0.0.apk"
-                    className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-white py-3 text-xs font-bold text-neutral-950 hover:bg-neutral-100 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-[#F5187E] py-3.5 text-sm font-bold text-white hover:bg-[#d9126d] transition-colors shadow-sm"
                   >
                     <Download className="h-4 w-4" />
-                    Download Women App APK (Direct)
+                    Download Women App APK
                   </a>
                 </div>
               </div>
 
               {/* Volunteer APK */}
-              <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6 flex flex-col justify-between space-y-6">
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3.5">
+              <div className="rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm p-7 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
                     <img
                       src="/logos/volunteer-app-icon.png"
                       alt="HerSafeLink Volunteer App Icon"
-                      className="h-12 w-12 rounded-xl shadow-md shrink-0"
+                      className="h-14 w-14 rounded-2xl shadow-md shrink-0"
                     />
                     <div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-950 border border-purple-800 px-2.5 py-0.5 text-[11px] font-semibold text-purple-200">
-                        <Users className="h-3 w-3 text-purple-300" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-950/90 border border-purple-700 px-3 py-0.5 text-xs font-semibold text-purple-200">
+                        <Users className="h-3.5 w-3.5 text-purple-300" />
                         Volunteer App (For Helpers)
                       </span>
-                      <h3 className="text-lg font-bold text-white mt-1">HerSafeLink Volunteer</h3>
+                      <h3 className="text-xl font-bold text-white mt-1">HerSafeLink Volunteer</h3>
                     </div>
                   </div>
-                  <p className="text-xs text-neutral-400 leading-relaxed">
-                    Receive 1 km proximity distress pings with zero lock-screen PII. Always-ready radar with notification bar alerts and turn-by-turn routing upon acceptance.
+                  <p className="text-sm text-neutral-300 leading-relaxed">
+                    Receive 1 km proximity distress pings in your Android notification bar with zero lock-screen PII and live OpenStreetMap &amp; Google Maps turn-by-turn routing upon acceptance.
                   </p>
-                  <p className="text-[11px] font-mono text-neutral-500">Version 1.0.0 • Android 8.0+ • APK Release</p>
+                  <p className="text-xs font-mono text-neutral-400">Version 1.0.0 • Android 8.0+ • APK (~22.1 MB)</p>
                 </div>
 
                 <div>
                   <a
                     href="/downloads/hersafelink-volunteer.apk"
                     download="HerSafeLink-Volunteer-v1.0.0.apk"
-                    className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-neutral-800 py-3 text-xs font-bold text-white hover:bg-neutral-700 transition-colors border border-neutral-700"
+                    className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-white py-3.5 text-sm font-bold text-[#2B084D] hover:bg-neutral-100 transition-colors shadow-sm"
                   >
                     <Download className="h-4 w-4" />
                     Download Volunteer App APK
@@ -845,7 +875,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-4xl px-6">
             <div className="text-center max-w-xl mx-auto space-y-3 mb-14">
               <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 font-mono">
-                Clarity & Transparency
+                Clarity &amp; Transparency
               </span>
               <h2 className="text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
                 Frequently Answered Questions
@@ -858,17 +888,17 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                    className="flex w-full items-center justify-between text-left text-sm font-semibold text-neutral-950 focus:outline-none"
+                    className="flex w-full items-center justify-between text-left text-base font-semibold text-neutral-950 focus:outline-none"
                   >
                     <span className="pr-4">{faq.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 text-neutral-400 shrink-0 transition-transform duration-200 ${
+                      className={`h-5 w-5 text-neutral-400 shrink-0 transition-transform duration-200 ${
                         openFaq === idx ? "rotate-180 text-neutral-900" : ""
                       }`}
                     />
                   </button>
                   {openFaq === idx && (
-                    <div className="mt-3 text-xs leading-relaxed text-neutral-600 pr-8">
+                    <div className="mt-3 text-sm leading-relaxed text-neutral-600 pr-8">
                       {faq.a}
                     </div>
                   )}
@@ -887,11 +917,11 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-neutral-200">
             {/* Brand column */}
             <div className="space-y-3 md:col-span-1">
-              <BrandLogo href="/" size={28} />
-              <p className="text-xs text-neutral-500 leading-relaxed">
-                A rapid emergency response & nearby community assistance platform. Designed for safety in India.
+              <BrandLogo href="/" size={40} subtitle="Be Safe. Get Help. Together." />
+              <p className="text-sm text-neutral-600 leading-relaxed">
+                A rapid emergency response &amp; nearby community assistance platform. Designed for safety in India.
               </p>
-              <div className="pt-2 flex items-center gap-2 text-[11px] font-mono text-emerald-700">
+              <div className="pt-1 flex items-center gap-2 text-xs font-mono text-emerald-700">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>All Dispatch Systems Live</span>
               </div>
@@ -900,10 +930,10 @@ export default function HomePage() {
             {/* Platform links */}
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-neutral-900 mb-3">Applications</p>
-              <ul className="space-y-2 text-xs text-neutral-600">
+              <ul className="space-y-2.5 text-sm text-neutral-600">
                 <li><Link href="/download" className="hover:text-neutral-950">Download Mobile APKs</Link></li>
                 <li><Link href="/register?role=woman" className="hover:text-neutral-950">Women Protection Portal</Link></li>
-                <li><Link href="/register?role=volunteer" className="hover:text-neutral-950">Volunteer Responder Network</Link></li>
+                <li><Link href="/register?role=volunteer" className="hover:text-neutral-950">Volunteer Network</Link></li>
                 <li><Link href="/login" className="hover:text-neutral-950">Member Sign In</Link></li>
               </ul>
             </div>
@@ -911,7 +941,7 @@ export default function HomePage() {
             {/* Legal & Compliance */}
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-neutral-900 mb-3">Governance</p>
-              <ul className="space-y-2 text-xs text-neutral-600">
+              <ul className="space-y-2.5 text-sm text-neutral-600">
                 <li><Link href="/privacy" className="hover:text-neutral-950">DPDP Act 2023 Compliance</Link></li>
                 <li><Link href="/terms" className="hover:text-neutral-950">Terms of Service</Link></li>
                 <li><Link href="/guidelines" className="hover:text-neutral-950">Volunteer Code of Conduct</Link></li>
@@ -922,24 +952,24 @@ export default function HomePage() {
             {/* Emergency Hotline Directory */}
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-neutral-900 mb-3">Emergency Lines (India)</p>
-              <ul className="space-y-2 text-xs font-mono">
+              <ul className="space-y-2.5 text-sm font-mono">
                 <li className="flex justify-between py-1 border-b border-neutral-200/60">
-                  <span className="text-neutral-500">All Emergencies</span>
+                  <span className="text-neutral-600">All Emergencies</span>
                   <a href="tel:112" className="font-bold text-rose-600 hover:underline">112</a>
                 </li>
                 <li className="flex justify-between py-1 border-b border-neutral-200/60">
-                  <span className="text-neutral-500">Women Helpline</span>
+                  <span className="text-neutral-600">Women Helpline</span>
                   <a href="tel:1091" className="font-bold text-neutral-950 hover:underline">1091</a>
                 </li>
                 <li className="flex justify-between py-1">
-                  <span className="text-neutral-500">NCW Helpline</span>
+                  <span className="text-neutral-600">NCW Helpline</span>
                   <a href="tel:7827170170" className="font-bold text-neutral-950 hover:underline">7827170170</a>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-500">
             <p>© 2026 HerSafeLink Platform. Licensed under Apache 2.0. Built for human protection.</p>
             <p>Volunteers augment, not replace, official 112 emergency services.</p>
           </div>
