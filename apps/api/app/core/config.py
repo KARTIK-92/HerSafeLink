@@ -66,8 +66,11 @@ class Settings(BaseSettings):
     EMAIL_PROVIDER: str = "production"         # production (resend/smtp), mock
 
     # External APIs (100% Free Tiers Supported)
-    # Email: Resend Free Tier (3,000 emails/month free forever)
+    # Email: Resend Free Tier / Brevo HTTPS API (300/day free, no custom domain needed) / Webhook
     RESEND_API_KEY: Optional[str] = None
+    BREVO_API_KEY: Optional[str] = None
+    BREVO_SENDER_EMAIL: Optional[str] = None
+    EMAIL_WEBHOOK_URL: Optional[str] = None
     EMAIL_FROM: str = "HerSafeLink Alerts <onboarding@resend.dev>"
 
     # Email: Alternative SMTP (e.g. Brevo 300/day free or Gmail App Password)

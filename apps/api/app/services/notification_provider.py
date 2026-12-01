@@ -54,7 +54,59 @@ class ProductionNotificationProvider(BaseNotificationProvider):
         }
         last_error: Optional[str] = None
 
-        # 1. Attempt Resend API (Free Tier: 3,000 emails/mo)
+        # 1. Attempt Brevo HTTPS API (Port 443 — works on Render Free Tier with a verified Gmail sender)
+        if settings.BREVO_API_KEY:
+            try:
+                sender_email = (settings.BREVO_SENDER_EMAIL or settings.SMTP_USER or "alerts@hersafelink.org").strip()
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.post(
+                        "https://api.brevo.com/v3/smtp/email",
+                        headers={
+                            "api-key": settings.BREVO_API_KEY.strip(),
+                            "Content-Type": "application/json",
+                            "accept": "application/json",
+                        },
+                        json={
+                            "sender": {"name": f"{settings.BRAND_NAME} Alerts", "email": sender_email},
+                            "to": [{"email": to_email}],
+                            "subject": subject,
+                            "htmlContent": html_content,
+                        },
+                    )
+                    if resp.status_code in (200, 201, 202):
+                        data = resp.json() if resp.content else {}
+                        record.update({"status": "delivered", "provider": "brevo", "message_id": data.get("messageId")})
+                        self.history.append(record)
+                        logger.info(f"[EMAIL DELIVERED via Brevo] To: {to_email}")
+                        return record
+                    else:
+                        last_error = f"Brevo {resp.status_code}: {resp.text[:200]}"
+                        logger.warning(f"Brevo API returned {resp.status_code}: {resp.text}")
+            except Exception as e:
+                last_error = f"Brevo error: {e}"
+                logger.error(f"Failed to dispatch email via Brevo API: {e}")
+
+        # 2. Attempt HTTPS Email Webhook (e.g., Google Apps Script Web App over Port 443)
+        if settings.EMAIL_WEBHOOK_URL:
+            try:
+                async with httpx.AsyncClient(timeout=12.0, follow_redirects=True) as client:
+                    resp = await client.post(
+                        settings.EMAIL_WEBHOOK_URL.strip(),
+                        json={"to": to_email, "subject": subject, "html": html_content},
+                    )
+                    if resp.status_code in (200, 201, 202):
+                        record.update({"status": "delivered", "provider": "email_webhook"})
+                        self.history.append(record)
+                        logger.info(f"[EMAIL DELIVERED via Webhook] To: {to_email}")
+                        return record
+                    else:
+                        last_error = f"Email webhook {resp.status_code}: {resp.text[:200]}"
+                        logger.warning(f"Email webhook returned {resp.status_code}: {resp.text}")
+            except Exception as e:
+                last_error = f"Email webhook error: {e}"
+                logger.error(f"Failed to dispatch email via Webhook: {e}")
+
+        # 3. Attempt Resend API (Free Tier: 3,000 emails/mo)
         if settings.RESEND_API_KEY:
             try:
                 async with httpx.AsyncClient(timeout=10.0) as client:
@@ -84,24 +136,27 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                 last_error = str(e)
                 logger.error(f"Failed to dispatch email via Resend API: {e}")
 
-        # 2. Attempt Standard SMTP (supports TLS 587 and SSL 465, e.g., Gmail App Password / Brevo)
+        # 4. Attempt Standard SMTP (note: Render Free Tier blocks outbound ports 25/465/587)
         if settings.SMTP_HOST and settings.SMTP_USER and settings.SMTP_PASSWORD:
             try:
+                smtp_user = settings.SMTP_USER.strip()
+                smtp_pass = settings.SMTP_PASSWORD.replace(" ", "").strip()
+                smtp_host = settings.SMTP_HOST.strip()
                 msg = MIMEMultipart("alternative")
                 msg["Subject"] = subject
-                msg["From"] = f"{settings.BRAND_NAME} Alerts <{settings.SMTP_USER}>"
+                msg["From"] = f"{settings.BRAND_NAME} Alerts <{smtp_user}>"
                 msg["To"] = to_email
                 msg.attach(MIMEText(html_content, "html"))
 
                 if int(settings.SMTP_PORT) == 465:
-                    with smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT, timeout=12) as server:
-                        server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-                        server.sendmail(settings.SMTP_USER, [to_email], msg.as_string())
+                    with smtplib.SMTP_SSL(smtp_host, settings.SMTP_PORT, timeout=10) as server:
+                        server.login(smtp_user, smtp_pass)
+                        server.sendmail(smtp_user, [to_email], msg.as_string())
                 else:
-                    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=12) as server:
+                    with smtplib.SMTP(smtp_host, settings.SMTP_PORT, timeout=10) as server:
                         server.starttls()
-                        server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-                        server.sendmail(settings.SMTP_USER, [to_email], msg.as_string())
+                        server.login(smtp_user, smtp_pass)
+                        server.sendmail(smtp_user, [to_email], msg.as_string())
 
                 record.update({"status": "delivered", "provider": "smtp"})
                 self.history.append(record)
@@ -111,8 +166,9 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                 last_error = f"SMTP error: {e}"
                 logger.error(f"Failed to dispatch email via SMTP: {e}")
 
-        # 3. Fallback: Audit Log (simulated only in tests; explicit failure/unconfigured otherwise)
-        fallback_status = "delivered" if settings.TESTING else ("failed" if (settings.RESEND_API_KEY or settings.SMTP_HOST) else "unconfigured")
+        # 5. Fallback: Audit Log (simulated only in tests; explicit failure/unconfigured otherwise)
+        has_any = bool(settings.BREVO_API_KEY or settings.EMAIL_WEBHOOK_URL or settings.RESEND_API_KEY or settings.SMTP_HOST)
+        fallback_status = "delivered" if settings.TESTING else ("failed" if has_any else "unconfigured")
         record.update({
             "status": fallback_status,
             "provider": "audit_logger",
