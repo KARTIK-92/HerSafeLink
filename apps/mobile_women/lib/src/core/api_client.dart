@@ -205,7 +205,11 @@ class ApiClient {
     }
   }
 
-  // Auth Endpoints
+  // Auth & Profile Endpoints
+  Future<Response> getProfile() async {
+    return await dio.get('/users/me');
+  }
+
   Future<Response> login(String identifier, String password) async {
     return await dio.post(
       ApiConstants.endpointLogin,
