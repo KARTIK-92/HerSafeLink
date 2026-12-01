@@ -9,7 +9,6 @@
     <!-- GPS Location (Streamed strictly during active SOS incident) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
 
     <!-- Foreground Service to prevent OS killing app while emergency is active -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
@@ -51,8 +50,7 @@
         android:label="HerSafeLink"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:allowBackup="false"
-        android:usesCleartextTraffic="true">
+        android:allowBackup="false">
 
         <activity
             android:name=".MainActivity"

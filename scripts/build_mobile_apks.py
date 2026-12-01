@@ -18,8 +18,8 @@ from generate_app_icons import install_android_icons
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-PERMISSIONS_BLOCK = """
-    <!-- Mission-critical permissions for SafeLink Emergency Response -->
+PERMISSIONS_BLOCK_COMMON = """
+    <!-- Mission-critical permissions for HerSafeLink Emergency Response -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -28,14 +28,45 @@ PERMISSIONS_BLOCK = """
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>"""
+
+PERMISSIONS_BLOCK_WOMEN = PERMISSIONS_BLOCK_COMMON + """
     <uses-permission android:name="android.permission.CALL_PHONE"/>
     <uses-permission android:name="android.permission.SEND_SMS"/>
 
     <!-- Android 11+ package visibility for Google Maps navigation, web links, WhatsApp, SMS, and 112 dialer -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="sms" />
+        </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+    </queries>
+"""
+
+PERMISSIONS_BLOCK_VOLUNTEER = PERMISSIONS_BLOCK_COMMON + """
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+
+    <!-- Android 11+ package visibility for Google Maps navigation and web links -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -53,20 +84,6 @@ PERMISSIONS_BLOCK = """
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="google.navigation" />
         </intent>
-        <intent>
-            <action android:name="android.intent.action.DIAL" />
-            <data android:scheme="tel" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.SENDTO" />
-            <data android:scheme="smsto" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.SENDTO" />
-            <data android:scheme="sms" />
-        </intent>
-        <package android:name="com.whatsapp" />
-        <package android:name="com.whatsapp.w4b" />
     </queries>
 """
 
@@ -199,10 +216,11 @@ def build_app(app_name, package_name, output_apk_name):
                 manifest_text,
                 count=1,
             )
+        perms_block = PERMISSIONS_BLOCK_WOMEN if app_name == "mobile_women" else PERMISSIONS_BLOCK_VOLUNTEER
         if "ACCESS_FINE_LOCATION" not in manifest_text:
             manifest_text = re.sub(
                 r"(<manifest[^>]*>)",
-                r"\1\n" + PERMISSIONS_BLOCK,
+                r"\1\n" + perms_block,
                 manifest_text,
                 count=1,
             )
@@ -367,7 +385,21 @@ def build_app(app_name, package_name, output_apk_name):
     local_props.write_text("\n".join(props_lines) + "\n", encoding="utf-8")
     print(f"[OK] Configured local.properties in {local_props}:\n{local_props.read_text(encoding='utf-8')}")
 
-    # Patch build.gradle files for minSdk=21, desugaring (volunteer app), and debug signing
+    # Generate dedicated Release Keystore (avoids Android Debug CN=Android Debug signature)
+    keystore_path = app_dir / "android" / "app" / "hersafelink-release.jks"
+    ks_pass = os.environ.get("HSL_KEYSTORE_PASS", "HerSafeLink2026!Release")
+    ks_alias = "hersafelink"
+    if not keystore_path.exists():
+        run_cmd([
+            "keytool", "-genkeypair", "-v",
+            "-keystore", str(keystore_path),
+            "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000",
+            "-alias", ks_alias,
+            "-storepass", ks_pass, "-keypass", ks_pass,
+            "-dname", "CN=HerSafeLink, OU=Safety Platform, O=HerSafeLink, L=New Delhi, ST=Delhi, C=IN",
+        ], cwd=app_dir)
+
+    # Patch build.gradle files for minSdk=21, desugaring (volunteer app), and release signing
     for bg_file in [app_dir / "android" / "app" / "build.gradle", app_dir / "android" / "app" / "build.gradle.kts"]:
         if bg_file.exists():
             is_kts = bg_file.suffix == ".kts"
@@ -377,13 +409,34 @@ def build_app(app_name, package_name, output_apk_name):
             bg_text = re.sub(r"minSdkVersion\s+[0-9]+", "minSdkVersion 21", bg_text)
             if app_name == "mobile_volunteer":
                 bg_text = _patch_desugaring(bg_text, is_kts=is_kts)
-            if "signingConfigs.debug" not in bg_text:
-                if is_kts:
-                    bg_text = re.sub(r"(buildTypes\s*\{[\s\S]*?release\s*\{)", r'\1\n            signingConfig = signingConfigs.getByName("debug")', bg_text, count=1)
-                else:
-                    bg_text = re.sub(r"(buildTypes\s*\{[\s\S]*?release\s*\{)", r"\1\n            signingConfig signingConfigs.debug", bg_text, count=1)
+            if is_kts:
+                rel_cfg = (
+                    f'\n    signingConfigs {{\n        create("release") {{\n'
+                    f'            storeFile = file("hersafelink-release.jks")\n'
+                    f'            storePassword = "{ks_pass}"\n'
+                    f'            keyAlias = "{ks_alias}"\n'
+                    f'            keyPassword = "{ks_pass}"\n        }}\n    }}\n'
+                )
+                if 'create("release")' not in bg_text:
+                    bg_text = re.sub(r"(buildTypes\s*\{)", rel_cfg + r"    \1", bg_text, count=1)
+                bg_text = re.sub(r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)', 'signingConfig = signingConfigs.getByName("release")', bg_text)
+                if 'signingConfigs.getByName("release")' not in bg_text:
+                    bg_text = re.sub(r"(buildTypes\s*\{[\s\S]*?release\s*\{)", r'\1\n            signingConfig = signingConfigs.getByName("release")', bg_text, count=1)
+            else:
+                rel_cfg = (
+                    f'\n    signingConfigs {{\n        release {{\n'
+                    f'            storeFile file("hersafelink-release.jks")\n'
+                    f'            storePassword "{ks_pass}"\n'
+                    f'            keyAlias "{ks_alias}"\n'
+                    f'            keyPassword "{ks_pass}"\n        }}\n    }}\n'
+                )
+                if "signingConfigs {" not in bg_text:
+                    bg_text = re.sub(r"(buildTypes\s*\{)", rel_cfg + r"    \1", bg_text, count=1)
+                bg_text = re.sub(r"signingConfig\s+signingConfigs\.debug", "signingConfig signingConfigs.release", bg_text)
+                if "signingConfigs.release" not in bg_text:
+                    bg_text = re.sub(r"(buildTypes\s*\{[\s\S]*?release\s*\{)", r"\1\n            signingConfig signingConfigs.release", bg_text, count=1)
             bg_file.write_text(bg_text, encoding="utf-8")
-            print(f"[OK] Patched minSdk, desugaring, and signingConfig in {bg_file}")
+            print(f"[OK] Patched minSdk, desugaring, and release signingConfig in {bg_file}")
 
     # 4.5. Align AGP (>=7.4.2 for desugar_jdk_libs 2.0.4) & Kotlin Gradle Plugin (1.9.24)
     for sg_file in [app_dir / "android" / "settings.gradle", app_dir / "android" / "settings.gradle.kts"]:

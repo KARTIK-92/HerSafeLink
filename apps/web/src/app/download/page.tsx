@@ -213,8 +213,8 @@ export default function DownloadPage() {
             </div>
             <div className="rounded-xl bg-neutral-50 p-4 border border-neutral-100 space-y-1.5">
               <span className="font-mono text-[10px] font-bold text-neutral-500 uppercase">Step 03</span>
-              <p className="font-semibold text-neutral-900">Enable Sources</p>
-              <p className="leading-relaxed">If prompted by Android security, toggle &ldquo;Allow installation from this source&rdquo;.</p>
+              <p className="font-semibold text-neutral-900">Allow Install</p>
+              <p className="leading-relaxed">Toggle &ldquo;Allow from this source&rdquo;. If Play Protect asks, tap &ldquo;More details → Install anyway&rdquo;.</p>
             </div>
             <div className="rounded-xl bg-neutral-50 p-4 border border-neutral-100 space-y-1.5">
               <span className="font-mono text-[10px] font-bold text-neutral-500 uppercase">Step 04</span>

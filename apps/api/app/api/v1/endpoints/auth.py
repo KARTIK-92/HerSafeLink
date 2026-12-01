@@ -178,10 +178,9 @@ async def send_otp(
             if wa_res.get("status") == "delivered":
                 delivered_via = "whatsapp"
             elif not settings.TESTING:
-                err_reason = sms_res.get("error") or wa_res.get("error") or "SMS/WhatsApp gateway unavailable"
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail=f"Unable to send mobile OTP via SMS or WhatsApp ({err_reason})."
+                    detail="Mobile OTP service is currently unavailable. Please try again shortly."
                 )
     else:
         email_html = (
@@ -201,10 +200,9 @@ async def send_otp(
         if email_res.get("status") == "delivered":
             delivered_via = "email"
         elif not settings.TESTING:
-            err_reason = email_res.get("error") or "Email gateway unavailable"
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Unable to send email OTP ({err_reason})."
+                detail="Email OTP service is currently unavailable. Please try again shortly."
             )
 
     demo_otp = otp_code if settings.TESTING else None
@@ -513,10 +511,9 @@ async def password_reset_request(
             if wa_res.get("status") == "delivered":
                 delivered_via = "whatsapp"
             elif not settings.TESTING:
-                err_reason = sms_res.get("error") or wa_res.get("error") or "SMS/WhatsApp gateway unavailable"
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail=f"Unable to send reset code via SMS or WhatsApp ({err_reason})."
+                    detail="Mobile verification service is currently unavailable. Please try again shortly."
                 )
     else:
         email_res = await notifier.send_email(
@@ -527,10 +524,9 @@ async def password_reset_request(
         if email_res.get("status") == "delivered":
             delivered_via = "email"
         elif not settings.TESTING:
-            err_reason = email_res.get("error") or "Email gateway unavailable"
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Unable to send reset email ({err_reason})."
+                detail="Email verification service is currently unavailable. Please try again shortly."
             )
 
     res_payload = {
