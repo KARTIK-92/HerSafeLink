@@ -432,9 +432,9 @@ def build_app(app_name, package_name, output_apk_name):
                 )
                 if "signingConfigs {" not in bg_text:
                     bg_text = re.sub(r"(buildTypes\s*\{)", rel_cfg + r"    \1", bg_text, count=1)
-                bg_text = re.sub(r"signingConfig\s+signingConfigs\.debug", "signingConfig signingConfigs.release", bg_text)
+                bg_text = re.sub(r"signingConfig\s*=?\s*signingConfigs\.debug", "signingConfig = signingConfigs.release", bg_text)
                 if "signingConfigs.release" not in bg_text:
-                    bg_text = re.sub(r"(buildTypes\s*\{[\s\S]*?release\s*\{)", r"\1\n            signingConfig signingConfigs.release", bg_text, count=1)
+                    bg_text = re.sub(r"(buildTypes\s*\{[\s\S]*?release\s*\{)", r"\1\n            signingConfig = signingConfigs.release", bg_text, count=1)
             bg_file.write_text(bg_text, encoding="utf-8")
             print(f"[OK] Patched minSdk, desugaring, and release signingConfig in {bg_file}")
 
