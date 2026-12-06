@@ -1,4 +1,5 @@
 import abc
+import asyncio
 import logging
 import re
 import smtplib
@@ -89,19 +90,39 @@ class ProductionNotificationProvider(BaseNotificationProvider):
         # 2. Attempt HTTPS Email Webhook (e.g., Google Apps Script Web App over Port 443)
         if settings.EMAIL_WEBHOOK_URL:
             try:
-                async with httpx.AsyncClient(timeout=12.0, follow_redirects=True) as client:
+                async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
                     resp = await client.post(
                         settings.EMAIL_WEBHOOK_URL.strip(),
                         json={"to": to_email, "subject": subject, "html": html_content},
                     )
-                    if resp.status_code in (200, 201, 202):
+                    body_text = (resp.text or "").strip()
+                    body_lower = body_text.lower()
+                    webhook_failed_body = False
+                    if body_lower.startswith("{"):
+                        try:
+                            payload_json = resp.json()
+                            if (
+                                isinstance(payload_json, dict)
+                                and (
+                                    payload_json.get("ok") is False
+                                    or payload_json.get("success") is False
+                                    or bool(payload_json.get("error"))
+                                )
+                            ):
+                                webhook_failed_body = True
+                        except Exception:
+                            pass
+                    if "script function not found" in body_lower or "you do not have permission to call" in body_lower:
+                        webhook_failed_body = True
+
+                    if resp.status_code in (200, 201, 202) and not webhook_failed_body:
                         record.update({"status": "delivered", "provider": "email_webhook"})
                         self.history.append(record)
-                        logger.info(f"[EMAIL DELIVERED via Webhook] To: {to_email}")
+                        logger.info(f"[EMAIL DELIVERED via Webhook] To: {to_email} | Status: {resp.status_code}")
                         return record
                     else:
-                        last_error = f"Email webhook {resp.status_code}: {resp.text[:200]}"
-                        logger.warning(f"Email webhook returned {resp.status_code}: {resp.text}")
+                        last_error = f"Email webhook {resp.status_code}: {body_text[:200]}"
+                        logger.warning(f"Email webhook returned {resp.status_code}: {body_text[:200]}")
             except Exception as e:
                 last_error = f"Email webhook error: {e}"
                 logger.error(f"Failed to dispatch email via Webhook: {e}")
@@ -109,7 +130,7 @@ class ProductionNotificationProvider(BaseNotificationProvider):
         # 3. Attempt Resend API (Free Tier: 3,000 emails/mo)
         if settings.RESEND_API_KEY:
             try:
-                async with httpx.AsyncClient(timeout=10.0) as client:
+                async with httpx.AsyncClient(timeout=8.0) as client:
                     resp = await client.post(
                         "https://api.resend.com/emails",
                         headers={
@@ -136,27 +157,32 @@ class ProductionNotificationProvider(BaseNotificationProvider):
                 last_error = str(e)
                 logger.error(f"Failed to dispatch email via Resend API: {e}")
 
-        # 4. Attempt Standard SMTP (note: Render Free Tier blocks outbound ports 25/465/587)
+        # 4. Attempt Standard SMTP offloaded to worker thread (Render Free Tier blocks outbound 25/465/587)
         if settings.SMTP_HOST and settings.SMTP_USER and settings.SMTP_PASSWORD:
             try:
                 smtp_user = settings.SMTP_USER.strip()
                 smtp_pass = settings.SMTP_PASSWORD.replace(" ", "").strip()
                 smtp_host = settings.SMTP_HOST.strip()
+                smtp_port = int(settings.SMTP_PORT)
                 msg = MIMEMultipart("alternative")
                 msg["Subject"] = subject
                 msg["From"] = f"{settings.BRAND_NAME} Alerts <{smtp_user}>"
                 msg["To"] = to_email
                 msg.attach(MIMEText(html_content, "html"))
+                raw_msg = msg.as_string()
 
-                if int(settings.SMTP_PORT) == 465:
-                    with smtplib.SMTP_SSL(smtp_host, settings.SMTP_PORT, timeout=10) as server:
-                        server.login(smtp_user, smtp_pass)
-                        server.sendmail(smtp_user, [to_email], msg.as_string())
-                else:
-                    with smtplib.SMTP(smtp_host, settings.SMTP_PORT, timeout=10) as server:
-                        server.starttls()
-                        server.login(smtp_user, smtp_pass)
-                        server.sendmail(smtp_user, [to_email], msg.as_string())
+                def _send_smtp_sync() -> None:
+                    if smtp_port == 465:
+                        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=6) as server:
+                            server.login(smtp_user, smtp_pass)
+                            server.sendmail(smtp_user, [to_email], raw_msg)
+                    else:
+                        with smtplib.SMTP(smtp_host, smtp_port, timeout=6) as server:
+                            server.starttls()
+                            server.login(smtp_user, smtp_pass)
+                            server.sendmail(smtp_user, [to_email], raw_msg)
+
+                await asyncio.to_thread(_send_smtp_sync)
 
                 record.update({"status": "delivered", "provider": "smtp"})
                 self.history.append(record)

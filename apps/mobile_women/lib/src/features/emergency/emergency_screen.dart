@@ -112,7 +112,12 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined, color: AppColors.midnightNavy),
-            onPressed: () => context.push('/settings'),
+            onPressed: () async {
+              await context.push('/settings');
+              if (mounted) {
+                emergencyNotifier.refreshContacts();
+              }
+            },
           ),
         ],
       ),
@@ -174,6 +179,39 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
             ],
           ),
         ),
+
+        if (state.emergencyContacts.isNotEmpty &&
+            state.emergencyContacts.any((c) => (c['email'] ?? '').toString().trim().isEmpty))
+          InkWell(
+            onTap: () async {
+              await context.push('/settings');
+              if (mounted) {
+                notifier.refreshContacts();
+              }
+            },
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFCD34D)),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.mark_email_unread_outlined, size: 18, color: Color(0xFFB45309)),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Add email to your saved contacts in Settings so they automatically get SOS email alerts with your live link.',
+                      style: TextStyle(fontSize: 11.5, color: Color(0xFF92400E), fontWeight: FontWeight.w600, height: 1.3),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, size: 18, color: Color(0xFFB45309)),
+                ],
+              ),
+            ),
+          ),
 
         // SOS Button
         Column(
@@ -315,25 +353,91 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFA7F3D0)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.mark_chat_read_outlined, size: 16, color: Color(0xFF047857)),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Auto-alert dispatched for ${state.contactsNotified} saved contact(s) with your name & live link.',
-                          style: const TextStyle(fontSize: 11.5, color: Color(0xFF065F46), fontWeight: FontWeight.w500),
+                Builder(
+                  builder: (context) {
+                    final emailDelivered = state.emergencyContacts
+                        .where((c) => c['email_status'] == 'delivered')
+                        .length;
+                    final emailSkipped = state.emergencyContacts
+                        .where((c) =>
+                            c['email_status'] == 'skipped' ||
+                            (c['email_status'] == null &&
+                                (c['email'] ?? '').toString().trim().isEmpty))
+                        .length;
+                    final emailFailed = state.emergencyContacts
+                        .where((c) =>
+                            c['email_status'] == 'failed' ||
+                            c['email_status'] == 'unconfigured')
+                        .length;
+
+                    final allDelivered = state.contactsNotified > 0 &&
+                        emailDelivered > 0 &&
+                        emailSkipped == 0 &&
+                        emailFailed == 0;
+
+                    final String statusMsg;
+                    if (state.contactsNotified == 0) {
+                      statusMsg =
+                          'No emergency contacts saved yet. Add contacts with email in Settings or share via WhatsApp/SMS above.';
+                    } else if (allDelivered) {
+                      statusMsg =
+                          'SOS email with your name, situation & live link delivered to $emailDelivered contact(s).';
+                    } else if (emailDelivered > 0 && emailSkipped > 0) {
+                      statusMsg =
+                          'SOS email delivered to $emailDelivered contact(s); $emailSkipped contact(s) have no email saved.';
+                    } else if (emailSkipped > 0 && emailDelivered == 0 && emailFailed == 0) {
+                      statusMsg =
+                          'No email alerts sent because your saved contact(s) have no email address. Add emails in Settings or share via WhatsApp/SMS above.';
+                    } else if (emailFailed > 0) {
+                      statusMsg =
+                          'Email delivery failed for $emailFailed contact(s)${emailDelivered > 0 ? " ($emailDelivered delivered)" : ""}. Use WhatsApp/SMS or Share Link above.';
+                    } else {
+                      statusMsg =
+                          'Auto-alert processed for ${state.contactsNotified} saved contact(s) with your name & live link.';
+                    }
+
+                    return InkWell(
+                      onTap: (state.contactsNotified == 0 || emailSkipped > 0)
+                          ? () async {
+                              await context.push('/settings');
+                              if (mounted) {
+                                notifier.refreshContacts();
+                              }
+                            }
+                          : null,
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: allDelivered ? const Color(0xFFECFDF5) : const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: allDelivered ? const Color(0xFFA7F3D0) : const Color(0xFFFCD34D),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              allDelivered ? Icons.mark_email_read_outlined : Icons.info_outline,
+                              size: 16,
+                              color: allDelivered ? const Color(0xFF047857) : const Color(0xFFB45309),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                statusMsg,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: allDelivered ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 14),
 

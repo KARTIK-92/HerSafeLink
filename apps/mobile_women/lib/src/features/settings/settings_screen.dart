@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -37,11 +38,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  void _showAddContactDialog() {
-    final nameCtrl = TextEditingController();
-    final phoneCtrl = TextEditingController();
-    final emailCtrl = TextEditingController();
-    final relCtrl = TextEditingController(text: 'Family');
+  String _extractErrorMessage(Object e) {
+    if (e is DioException) {
+      final detail = e.response?.data is Map ? e.response?.data['detail'] : null;
+      if (detail is String && detail.isNotEmpty) return detail;
+      if (detail is List && detail.isNotEmpty) {
+        final first = detail.first;
+        if (first is Map && first['msg'] != null) return first['msg'].toString();
+      }
+      if (e.message != null && e.message!.isNotEmpty) return e.message!;
+    }
+    return e.toString();
+  }
+
+  void _showContactDialog({Map<String, dynamic>? existing}) {
+    final isEdit = existing != null;
+    final nameCtrl = TextEditingController(text: existing?['name']?.toString() ?? '');
+    final phoneCtrl = TextEditingController(text: existing?['phone']?.toString() ?? '');
+    final emailCtrl = TextEditingController(text: existing?['email']?.toString() ?? '');
+    final relCtrl = TextEditingController(text: existing?['relationship']?.toString() ?? 'Family');
     bool isSaving = false;
 
     showDialog(
@@ -49,10 +64,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: const Text('Add Emergency Contact', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text(
+            isEdit ? 'Edit Emergency Contact' : 'Add Emergency Contact',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
                   controller: nameCtrl,
@@ -77,10 +96,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   controller: emailCtrl,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
-                    labelText: 'Email Address (for Live SOS Link)',
+                    labelText: 'Email Address (Required for Auto SOS Email)',
                     hintText: 'family@example.com',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Your family receives your name, situation note & live tracking link automatically at this email when SOS is clicked.',
+                  style: TextStyle(fontSize: 11, color: AppColors.slateNeutral, height: 1.3),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -114,6 +138,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         );
                         return;
                       }
+                      if (email.isNotEmpty && (!email.contains('@') || !email.contains('.'))) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Please enter a valid email address')),
+                        );
+                        return;
+                      }
 
                       if (!phone.startsWith('+')) {
                         if (phone.length == 10) {
@@ -126,23 +156,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       setDialogState(() => isSaving = true);
                       try {
                         final api = ref.read(apiClientProvider);
-                        await api.createEmergencyContact(
-                          name: name,
-                          phone: phone,
-                          relationship: rel.isEmpty ? 'Family' : rel,
-                          email: email.isEmpty ? null : email,
-                        );
+                        if (isEdit) {
+                          await api.updateEmergencyContact(
+                            contactId: existing['id'].toString(),
+                            name: name,
+                            phone: phone,
+                            relationship: rel.isEmpty ? 'Family' : rel,
+                            email: email,
+                            preferredChannels: const ['sms', 'whatsapp', 'email'],
+                          );
+                        } else {
+                          await api.createEmergencyContact(
+                            name: name,
+                            phone: phone,
+                            relationship: rel.isEmpty ? 'Family' : rel,
+                            email: email.isEmpty ? null : email,
+                          );
+                        }
                         if (mounted) {
                           Navigator.of(ctx).pop();
                           _loadContacts();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Emergency contact saved successfully!')),
+                            SnackBar(
+                              content: Text(
+                                isEdit
+                                    ? 'Emergency contact updated!'
+                                    : 'Emergency contact saved successfully!',
+                              ),
+                            ),
                           );
                         }
                       } catch (e) {
                         setDialogState(() => isSaving = false);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Failed to save contact: $e')),
+                          SnackBar(content: Text('Failed to save contact: ${_extractErrorMessage(e)}')),
                         );
                       }
                     },
@@ -159,6 +206,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
   }
+
+  void _showAddContactDialog() => _showContactDialog();
 
   Future<void> _deleteContact(String contactId) async {
     try {
@@ -296,7 +345,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: 2),
               const Text(
-                'These family members receive your live tracking link via SMS & WhatsApp when you activate SOS.',
+                'These family members automatically receive your name, situation note & live tracking link by Email (plus quick WhatsApp/SMS share) when you activate SOS.',
                 style: TextStyle(fontSize: 12, color: AppColors.slateNeutral),
               ),
               const SizedBox(height: 12),
@@ -346,13 +395,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   itemCount: _contacts.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
-                    final c = _contacts[index];
+                    final c = Map<String, dynamic>.from(_contacts[index] as Map);
+                    final email = (c['email'] ?? '').toString().trim();
+                    final hasEmail = email.isNotEmpty;
                     return Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(
+                          color: hasEmail ? const Color(0xFFE2E8F0) : const Color(0xFFFCD34D),
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -386,10 +439,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     color: AppColors.slateNeutral,
                                   ),
                                 ),
+                                const SizedBox(height: 3),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      hasEmail ? Icons.mark_email_read_outlined : Icons.warning_amber_rounded,
+                                      size: 13,
+                                      color: hasEmail ? AppColors.brandTeal : const Color(0xFFB45309),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        hasEmail ? email : 'No email added — tap edit to enable SOS email',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: hasEmail ? FontWeight.w500 : FontWeight.w600,
+                                          color: hasEmail ? AppColors.midnightNavy : const Color(0xFFB45309),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
                           ),
                           IconButton(
+                            tooltip: 'Edit contact & email',
+                            icon: const Icon(Icons.edit_outlined, size: 20, color: AppColors.brandTeal),
+                            onPressed: () => _showContactDialog(existing: c),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete contact',
                             icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.slateNeutral),
                             onPressed: () => _deleteContact(c['id'].toString()),
                           ),

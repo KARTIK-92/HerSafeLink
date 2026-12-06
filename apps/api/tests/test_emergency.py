@@ -182,3 +182,112 @@ def test_emergency_lifecycle_complete(client: TestClient):
         "accuracy_meters": 5.0
     }, headers=woman_headers)
     assert rejected_loc.status_code == 400
+
+
+def test_sos_emergency_email_dispatch_with_sms_failure(client: TestClient, monkeypatch):
+    """Ensure SOS email with woman's name, situation, and live tracking URL delivers even if SMS fails."""
+    from app.services.notification_provider import notification_service
+
+    woman_phone = "+919888800055"
+    woman_pwd = "WomanPassword123#"
+    client.post("/api/v1/auth/register", json={
+        "phone": woman_phone,
+        "email": "ananya.sos@example.com",
+        "password": woman_pwd,
+        "role": "woman",
+        "full_legal_name": "Ananya Verma",
+        "gender": "female",
+        "date_of_birth": "1998-06-15",
+        "address_line1": "12 Indiranagar",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pin_code": "560038",
+        "accepted_terms": True,
+    })
+    login_res = client.post("/api/v1/auth/login", json={"identifier": woman_phone, "password": woman_pwd})
+    assert login_res.status_code == 200
+    headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    # Add one contact with email and one without email
+    c1 = client.post("/api/v1/contacts", json={
+        "name": "Ravi Verma",
+        "relationship": "Father",
+        "phone": "+919888800066",
+        "email": "ravi.family@example.com",
+        "preferred_channels": ["sms", "whatsapp", "email"],
+        "priority_order": 1,
+    }, headers=headers)
+    assert c1.status_code == 201
+
+    c2 = client.post("/api/v1/contacts", json={
+        "name": "Meera Verma",
+        "relationship": "Mother",
+        "phone": "+919888800067",
+        "preferred_channels": ["sms", "whatsapp"],
+        "priority_order": 2,
+    }, headers=headers)
+    assert c2.status_code == 201
+
+    # Simulate SMS provider throwing an unexpected error and capture EMAIL_WEBHOOK_URL payload
+    async def broken_sms(*args, **kwargs):
+        raise RuntimeError("Fast2SMS network outage")
+
+    captured_webhooks = []
+
+    class DummyResp:
+        status_code = 200
+        text = '{"ok": true}'
+        headers = {"content-type": "application/json"}
+
+        def json(self):
+            return {"ok": True}
+
+    class DummyClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+        async def post(self, url, json=None, **kwargs):
+            captured_webhooks.append({"url": url, "json": json})
+            return DummyResp()
+
+    monkeypatch.setattr(notification_service, "send_sms", broken_sms)
+    monkeypatch.setattr("app.services.notification_provider.settings.EMAIL_WEBHOOK_URL", "https://script.google.com/macros/s/test/exec")
+    monkeypatch.setattr("app.services.notification_provider.httpx.AsyncClient", DummyClient)
+    history_start = len(notification_service.history)
+
+    sos_res = client.post("/api/v1/sos/start", json={
+        "latitude": 12.9784,
+        "longitude": 77.6408,
+        "accuracy_meters": 9.0,
+        "address_hint": "Followed near Indiranagar Metro",
+    }, headers=headers)
+    assert sos_res.status_code == 201
+    data = sos_res.json()
+
+    assert data["contacts_notified_count"] == 2
+    summaries = {c["name"]: c for c in data["emergency_contacts"]}
+    assert summaries["Ravi Verma"]["email"] == "ravi.family@example.com"
+    assert summaries["Ravi Verma"]["email_status"] == "delivered"
+    assert summaries["Ravi Verma"]["sms_status"] == "failed"
+    assert summaries["Meera Verma"]["email_status"] == "skipped"
+
+    assert len(captured_webhooks) == 1
+    webhook_body = captured_webhooks[0]["json"]
+    assert webhook_body["to"] == "ravi.family@example.com"
+    assert "Ananya Verma" in webhook_body["subject"]
+    assert "Ananya Verma" in webhook_body["html"]
+    assert "Followed near Indiranagar Metro" in webhook_body["html"]
+    assert data["tracking_token"] in webhook_body["html"]
+
+    recent_emails = [
+        item for item in notification_service.history[history_start:]
+        if item.get("channel") == "email" and item.get("recipient") == "ravi.family@example.com"
+    ]
+    assert len(recent_emails) == 1
+    assert recent_emails[0]["provider"] == "email_webhook"

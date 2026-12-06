@@ -109,6 +109,20 @@ class EmergencyController extends StateNotifier<EmergencyState> {
     _warmUpLocation();
   }
 
+  Future<void> refreshContacts() async {
+    try {
+      final token = await _storage.getAccessToken();
+      if (token == null || token.isEmpty) return;
+      final contactsRes = await _api.getEmergencyContacts();
+      if (contactsRes.data is List) {
+        final contacts = List<Map<String, dynamic>>.from(
+          (contactsRes.data as List).map((e) => Map<String, dynamic>.from(e as Map)),
+        );
+        state = state.copyWith(emergencyContacts: contacts);
+      }
+    } catch (_) {}
+  }
+
   Future<void> _preloadProfileAndContacts() async {
     try {
       final token = await _storage.getAccessToken();

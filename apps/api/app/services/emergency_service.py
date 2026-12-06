@@ -1,4 +1,6 @@
 import asyncio
+import html
+import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Tuple, Dict, Any
@@ -18,6 +20,8 @@ from app.models.incident import (
 )
 from app.models.audit import AuditLog
 from app.services.notification_provider import get_notification_provider
+
+logger = logging.getLogger("hersafelink.emergency")
 
 
 class EmergencyEngine:
@@ -122,67 +126,122 @@ class EmergencyEngine:
             f"Situation: {situation_text} ({time_str}). "
             f"Track live location now: {tracking_url}"
         )
+        safe_brand = html.escape(settings.BRAND_NAME)
+        safe_name = html.escape(woman_name)
+        safe_situation = html.escape(situation_text)
         email_html = (
             f"<div style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #fecdd3;border-radius:12px'>"
-            f"<h2 style='color:#be123c;margin:0 0 10px'>URGENT SOS ALERT — {settings.BRAND_NAME}</h2>"
-            f"<p style='font-size:15px;color:#0f172a'><strong>{woman_name}</strong> has triggered an emergency SOS alert and needs help immediately.</p>"
-            f"<p style='color:#334155'><strong>Situation:</strong> {situation_text}<br/><strong>Time:</strong> {time_str}</p>"
+            f"<h2 style='color:#be123c;margin:0 0 10px'>URGENT SOS ALERT — {safe_brand}</h2>"
+            f"<p style='font-size:15px;color:#0f172a'><strong>{safe_name}</strong> has triggered an emergency SOS alert and needs help immediately.</p>"
+            f"<p style='color:#334155'><strong>Situation:</strong> {safe_situation}<br/><strong>Time:</strong> {time_str}</p>"
             f"<p style='margin:18px 0'><a href='{tracking_url}' style='background:#be123c;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold'>OPEN LIVE TRACKING MAP</a></p>"
             f"<p style='font-size:13px;color:#475569'>Tracking Link: <a href='{tracking_url}'>{tracking_url}</a><br/>Initial GPS Pin: <a href='{gmaps_url}'>{gmaps_url}</a></p>"
             f"</div>"
         )
 
+        async def _dispatch_contact(contact: EmergencyContact) -> Tuple[EmergencyContact, Dict[str, Any], Dict[str, Any], Optional[Dict[str, Any]]]:
+            clean_email = str(contact.email).strip() if contact.email else ""
+
+            async def _send_email_safe() -> Optional[Dict[str, Any]]:
+                if not clean_email:
+                    return None
+                return await notifier.send_email(
+                    clean_email,
+                    f"URGENT SOS: {woman_name} needs immediate help",
+                    email_html,
+                )
+
+            wa_task = notifier.send_whatsapp(
+                contact.phone,
+                "sos_emergency_contact",
+                {
+                    "name": contact.name,
+                    "woman_name": woman_name,
+                    "situation": situation_text,
+                    "link": tracking_url,
+                    "message": alert_msg,
+                },
+            )
+            sms_task = notifier.send_sms(contact.phone, alert_msg)
+            email_task = _send_email_safe()
+
+            em_res, sms_res, wa_res = await asyncio.gather(
+                email_task, sms_task, wa_task, return_exceptions=True
+            )
+
+            if isinstance(sms_res, Exception):
+                logger.exception(f"SOS SMS dispatch error for contact {contact.id}: {sms_res}")
+                sms_res = {"status": "failed", "provider": "sms_gateway", "error": str(sms_res)}
+            if isinstance(wa_res, Exception):
+                logger.exception(f"SOS WhatsApp dispatch error for contact {contact.id}: {wa_res}")
+                wa_res = {"status": "failed", "provider": "whatsapp_api", "error": str(wa_res)}
+            if isinstance(em_res, Exception):
+                logger.exception(f"SOS Email dispatch error for contact {contact.id}: {em_res}")
+                em_res = {"status": "failed", "provider": "email_gateway", "error": str(em_res)}
+
+            return contact, sms_res, wa_res, em_res
+
+        dispatch_results = await asyncio.gather(
+            *[_dispatch_contact(c) for c in contacts], return_exceptions=True
+        )
+
         contacts_notified = 0
         contact_summaries: List[Dict[str, Any]] = []
-        for c in contacts:
+        for idx, item in enumerate(dispatch_results):
+            if isinstance(item, Exception):
+                logger.exception(f"SOS contact dispatch task failed at index {idx}: {item}")
+                continue
+            c, sms_res, wa_res, em_res = item
             try:
-                sms_res = await notifier.send_sms(c.phone, alert_msg)
                 db.add(NotificationLog(
-                    incident_id=incident.id, channel="sms", recipient=c.phone,
-                    status=sms_res.get("status", "sent"), provider_name=sms_res.get("provider", "sms_gateway")
+                    incident_id=incident.id,
+                    channel="sms",
+                    recipient=str(c.phone)[:255],
+                    status=str(sms_res.get("status", "sent"))[:30],
+                    provider_name=str(sms_res.get("provider", "sms_gateway"))[:50],
+                    error_message=sms_res.get("error"),
+                ))
+                db.add(NotificationLog(
+                    incident_id=incident.id,
+                    channel="whatsapp",
+                    recipient=str(c.phone)[:255],
+                    status=str(wa_res.get("status", "sent"))[:30],
+                    provider_name=str(wa_res.get("provider", "whatsapp_api"))[:50],
+                    error_message=wa_res.get("error"),
                 ))
 
-                wa_res = await notifier.send_whatsapp(
-                    c.phone,
-                    "sos_emergency_contact",
-                    {
-                        "name": c.name,
-                        "woman_name": woman_name,
-                        "situation": situation_text,
-                        "link": tracking_url,
-                        "message": alert_msg,
-                    },
-                )
-                db.add(NotificationLog(
-                    incident_id=incident.id, channel="whatsapp", recipient=c.phone,
-                    status=wa_res.get("status", "sent"), provider_name=wa_res.get("provider", "whatsapp_api")
-                ))
-
+                clean_email = str(c.email).strip() if c.email else ""
                 email_status = "skipped"
-                if c.email:
-                    em_res = await notifier.send_email(
-                        str(c.email),
-                        f"URGENT SOS: {woman_name} needs immediate help",
-                        email_html,
-                    )
-                    email_status = em_res.get("status", "sent")
+                email_error: Optional[str] = None
+                if clean_email and em_res is not None:
+                    email_status = str(em_res.get("status", "sent"))[:30]
+                    email_error = em_res.get("error")
+                    if email_status != "delivered":
+                        logger.warning(f"SOS Email to {clean_email} status={email_status} error={email_error}")
                     db.add(NotificationLog(
-                        incident_id=incident.id, channel="email", recipient=str(c.email),
-                        status=email_status, provider_name=em_res.get("provider", "email_gateway")
+                        incident_id=incident.id,
+                        channel="email",
+                        recipient=clean_email[:255],
+                        status=email_status,
+                        provider_name=str(em_res.get("provider", "email_gateway"))[:50],
+                        error_message=email_error,
                     ))
+                else:
+                    logger.info(f"SOS Email skipped for contact {c.name} ({c.phone}): no email saved")
 
                 contact_summaries.append({
                     "name": c.name,
                     "phone": c.phone,
+                    "email": clean_email or None,
                     "relationship": c.relationship,
                     "sms_status": sms_res.get("status", "unknown"),
                     "whatsapp_status": wa_res.get("status", "unknown"),
                     "email_status": email_status,
+                    "email_error": email_error,
                 })
                 contacts_notified += 1
-            except Exception:
-                # Failure of one contact/channel does not block others
-                pass
+            except Exception as log_exc:
+                logger.exception(f"Failed recording notification summary for contact {c.id}: {log_exc}")
 
         incident._woman_name_cached = woman_name  # type: ignore[attr-defined]
         incident._situation_text_cached = situation_text  # type: ignore[attr-defined]

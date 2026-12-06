@@ -232,6 +232,7 @@ class ApiClient {
         'accuracy_meters': accuracyMeters,
         'address_hint': addressHint,
       },
+      options: Options(receiveTimeout: const Duration(seconds: 45)),
     );
   }
 
@@ -298,6 +299,26 @@ class ApiClient {
         if (email != null && email.isNotEmpty) 'email': email,
         'preferred_channels': ['sms', 'whatsapp', 'email'],
         'priority_order': 1,
+      },
+    );
+  }
+
+  Future<Response> updateEmergencyContact({
+    required String contactId,
+    String? name,
+    String? phone,
+    String? relationship,
+    String? email,
+    List<String>? preferredChannels,
+  }) async {
+    return await dio.patch(
+      '/contacts/$contactId',
+      data: {
+        if (name != null) 'name': name,
+        if (phone != null) 'phone': phone,
+        if (relationship != null) 'relationship': relationship,
+        if (email != null) 'email': email.isEmpty ? null : email,
+        if (preferredChannels != null) 'preferred_channels': preferredChannels,
       },
     );
   }

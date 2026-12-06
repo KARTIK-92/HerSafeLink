@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useRouter } from "next/navigation";
 import {
-  ShieldCheck, AlertCircle, CheckCircle2, UserPlus, Trash2,
+  ShieldCheck, AlertCircle, CheckCircle2, UserPlus, Trash2, Pencil,
   Phone, Mail, Smartphone, LogOut, ShieldAlert, RefreshCw, X,
   ExternalLink, Key, Clock, MapPin, HeartHandshake, Download
 } from "lucide-react";
@@ -45,6 +45,7 @@ export default function WomenDashboardPage() {
 
   // Modal States
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
+  const [editingContact, setEditingContact] = useState<EmergencyContact | null>(null);
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState<boolean>(false);
 
   // New Contact Form
@@ -52,7 +53,7 @@ export default function WomenDashboardPage() {
   const [contactRelationship, setContactRelationship] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [contactEmail, setContactEmail] = useState("");
-  const [preferredChannels, setPreferredChannels] = useState<string[]>(["sms", "whatsapp"]);
+  const [preferredChannels, setPreferredChannels] = useState<string[]>(["sms", "whatsapp", "email"]);
 
   // Deletion Form
   const [deletePassword, setDeletePassword] = useState("");
@@ -85,7 +86,29 @@ export default function WomenDashboardPage() {
     }
   };
 
-  const handleCreateContact = async (e: React.FormEvent) => {
+  const openContactModal = (contact?: EmergencyContact) => {
+    setError(null);
+    if (contact) {
+      setEditingContact(contact);
+      setContactName(contact.name);
+      setContactRelationship(contact.relationship);
+      setContactPhone(contact.phone);
+      setContactEmail(contact.email || "");
+      setPreferredChannels(
+        contact.preferred_channels?.length ? contact.preferred_channels : ["sms", "whatsapp", "email"]
+      );
+    } else {
+      setEditingContact(null);
+      setContactName("");
+      setContactRelationship("");
+      setContactPhone("");
+      setContactEmail("");
+      setPreferredChannels(["sms", "whatsapp", "email"]);
+    }
+    setShowAddModal(true);
+  };
+
+  const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactName.trim() || !contactRelationship.trim() || !contactPhone.trim()) {
       setError("Please fill in contact name, relationship, and phone.");
@@ -99,26 +122,47 @@ export default function WomenDashboardPage() {
     setActionLoading(true);
     setError(null);
     try {
-      const newContact = await apiRequest<EmergencyContact>("/contacts", {
-        method: "POST",
-        body: JSON.stringify({
-          name: contactName.trim(),
-          relationship: contactRelationship.trim(),
-          phone: contactPhone.trim(),
-          email: contactEmail.trim() || null,
-          preferred_channels: preferredChannels,
-          priority_order: contacts.length + 1,
-        }),
-      });
+      const cleanEmail = contactEmail.trim();
+      const channels = cleanEmail && !preferredChannels.includes("email")
+        ? [...preferredChannels, "email"]
+        : preferredChannels;
 
-      setContacts([...contacts, newContact]);
+      if (editingContact) {
+        const updated = await apiRequest<EmergencyContact>(`/contacts/${editingContact.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            name: contactName.trim(),
+            relationship: contactRelationship.trim(),
+            phone: contactPhone.trim(),
+            email: cleanEmail || null,
+            preferred_channels: channels,
+          }),
+        });
+        setContacts(contacts.map((c) => (c.id === updated.id ? updated : c)));
+        setSuccessMsg(`Emergency contact ${updated.name} updated successfully.`);
+      } else {
+        const newContact = await apiRequest<EmergencyContact>("/contacts", {
+          method: "POST",
+          body: JSON.stringify({
+            name: contactName.trim(),
+            relationship: contactRelationship.trim(),
+            phone: contactPhone.trim(),
+            email: cleanEmail || null,
+            preferred_channels: channels,
+            priority_order: contacts.length + 1,
+          }),
+        });
+        setContacts([...contacts, newContact]);
+        setSuccessMsg(`Emergency contact ${newContact.name} saved successfully.`);
+      }
+
       setShowAddModal(false);
+      setEditingContact(null);
       setContactName("");
       setContactRelationship("");
       setContactPhone("");
       setContactEmail("");
-      setPreferredChannels(["sms", "whatsapp"]);
-      setSuccessMsg(`Emergency contact ${newContact.name} saved successfully.`);
+      setPreferredChannels(["sms", "whatsapp", "email"]);
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: any) {
       setError(err.message || "Failed to save emergency contact.");
@@ -297,8 +341,7 @@ export default function WomenDashboardPage() {
                   setError("Maximum limit of 3 emergency contacts reached.");
                   return;
                 }
-                setShowAddModal(true);
-                setError(null);
+                openContactModal();
               }}
               disabled={contacts.length >= 3}
               className="inline-flex items-center gap-1.5 rounded-lg bg-surface-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-surface-800 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98] transition shadow-xs"
@@ -317,7 +360,7 @@ export default function WomenDashboardPage() {
               </p>
               <button
                 type="button"
-                onClick={() => setShowAddModal(true)}
+                onClick={() => openContactModal()}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-surface-950 px-4 py-2 text-xs font-semibold text-white hover:bg-surface-800 active:scale-[0.98] transition"
               >
                 <UserPlus className="h-3.5 w-3.5" />
@@ -336,13 +379,24 @@ export default function WomenDashboardPage() {
                       <span className="rounded-md bg-white border border-surface-200 text-surface-700 px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
                         Priority #{idx + 1}
                       </span>
-                      <button
-                        onClick={() => handleDeleteContact(contact.id)}
-                        className="text-surface-400 hover:text-rose-600 transition p-1"
-                        title="Remove contact"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openContactModal(contact)}
+                          className="text-surface-400 hover:text-surface-900 transition p-1"
+                          title="Edit contact or email"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteContact(contact.id)}
+                          className="text-surface-400 hover:text-rose-600 transition p-1"
+                          title="Remove contact"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     <div>
@@ -355,11 +409,20 @@ export default function WomenDashboardPage() {
                         <Phone className="h-3.5 w-3.5 text-surface-400 shrink-0" />
                         <span>{contact.phone}</span>
                       </div>
-                      {contact.email && (
+                      {contact.email ? (
                         <div className="flex items-center gap-2 truncate">
                           <Mail className="h-3.5 w-3.5 text-surface-400 shrink-0" />
                           <span className="truncate">{contact.email}</span>
                         </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openContactModal(contact)}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 border border-amber-200 px-2 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100 transition"
+                        >
+                          <AlertCircle className="h-3 w-3 shrink-0" />
+                          <span>No email — click to add for auto SOS emails</span>
+                        </button>
                       )}
                     </div>
                   </div>
@@ -448,15 +511,17 @@ export default function WomenDashboardPage() {
           <div className="w-full max-w-md rounded-2xl border border-surface-200 bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-surface-200 pb-3 mb-4">
               <div>
-                <h3 className="text-sm font-semibold text-surface-950">Add Trusted Emergency Contact</h3>
-                <p className="text-xs text-surface-500">Will receive immediate SMS & live telemetry during distress</p>
+                <h3 className="text-sm font-semibold text-surface-950">
+                  {editingContact ? "Edit Emergency Contact" : "Add Trusted Emergency Contact"}
+                </h3>
+                <p className="text-xs text-surface-500">Will receive automated SOS email & live tracking link during distress</p>
               </div>
               <button onClick={() => setShowAddModal(false)} className="text-surface-400 hover:text-surface-600 p-1">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateContact} className="space-y-4 text-xs">
+            <form onSubmit={handleSaveContact} className="space-y-4 text-xs">
               <div>
                 <label className="block font-semibold text-surface-700 mb-1">Full Legal Name *</label>
                 <input
