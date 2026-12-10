@@ -7,7 +7,7 @@ Security is the primary engineering imperative for HerSafeLink. This document ou
 ## 1. Authentication & Session Security
 
 - **Password Hashing**: Argon2id (`time_cost=3`, `memory_cost=65536` [64MB], `parallelism=4`) with cryptographically secure random per-user salt.
-- **Access Tokens**: Short-lived JWTs (15 minutes lifespan) signed via asymmetric RS256 or HS256 with rotation.
+- **Access Tokens**: Signed JWTs (`ACCESS_TOKEN_EXPIRE_MINUTES=1440` default, configurable for tighter windows in high-security deployments) via HS256.
 - **Refresh Token Rotation & Reuse Detection**: Refresh tokens are single-use. When a refresh token is presented, a new token pair is issued and the old token is marked revoked. If an already-revoked refresh token is presented, the system treats it as token theft, immediately revoking **all active sessions** for that user.
 - **Device-Specific Sessions**: Active sessions are logged with device fingerprint, IP hash, and last active timestamp, allowing granular "Logout other devices" functionality.
 - **Brute Force & Lockout**: 5 failed login attempts trigger a 15-minute temporary lockout.

@@ -23,7 +23,7 @@ HerSafeLink is engineered around privacy-by-design and purpose limitation, adher
 
 ## 2. Consent Architecture
 
-- **Registration Consent**: Explicit opt-in notice explaining that emergency contacts will receive SMS/WhatsApp messages with location links during an emergency.
+- **Registration Consent**: Explicit opt-in notice explaining that emergency contacts will receive Email, SMS, and/or WhatsApp alerts with live tracking links during an emergency.
 - **Emergency Contact Notification**: Upon being added by a user, emergency contacts receive a one-time onboarding notification with details on their designation and instructions on how to opt-out.
 - **Volunteer Consent**: Clear disclosure that enabling "Available" mode periodically samples battery-aware background location to compute proximity to distress events.
 

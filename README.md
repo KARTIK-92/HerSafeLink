@@ -31,7 +31,8 @@ A full-stack women's safety and rapid emergency response ecosystem combining **d
       <sub><b>Women App (For Women &amp; Girls)</b></sub><br /><br />
       <p align="left">
         • Instant tap or 1.5s hold SOS trigger with live GPS<br />
-        • Automatic email alerts to saved contacts with name, situation &amp; live map link<br />
+        • Concurrent email alerts to saved contacts with name, situation &amp; live map link<br />
+        • Manage up to 3 emergency contacts (add, edit email, missing-email alerts &amp; live delivery status)<br />
         • One-tap <b>Copy Live Tracking Link</b>, <b>WhatsApp Family</b> &amp; <b>SMS Family</b> sharing<br />
         • Zero 24/7 tracking in standby + direct <b>112</b> emergency dialer
       </p>
@@ -74,9 +75,10 @@ A full-stack women's safety and rapid emergency response ecosystem combining **d
 +--------------------+  +---------------------------------------+
 |  Family Contacts   |  |   Verified Volunteers (<= 1 km Radar) |
 |  (Max 3 Saved)     |  |  • Android notification bar alert     |
-| • Auto Email alert |  |  • Zero PII shown until Accepted      |
-| • Live /t/{token}  |  |  • Max 3 responders per incident      |
-| • WhatsApp/SMS/Copy|  |  • Live OSM & Google Maps routing     |
+| • Concurrent Email |  |  • Zero PII shown until Accepted      |
+|   via HTTPS Webhook|  |  • Max 3 responders per incident      |
+| • Live /t/{token}  |  |  • Live OSM & Google Maps routing     |
+| • WhatsApp/SMS/Copy|  |  • No SEND_SMS Play Protect flags     |
 +--------------------+  +---------------------------------------+
 ```
 
@@ -90,7 +92,7 @@ A full-stack women's safety and rapid emergency response ecosystem combining **d
 | **Web Portal** | Next.js 14 (App Router), React, TypeScript, Tailwind CSS | Vercel (`15` static + dynamic routes) |
 | **Backend API** | FastAPI (Python 3.11/3.12), SQLAlchemy 2.0 Async, WebSockets | Render Web Service |
 | **Database & Cache** | PostgreSQL (Supabase) + Redis (Upstash) | User registry, contacts, incidents, OTPs |
-| **Notifications** | Google Apps Script HTTPS Webhook / Brevo / Resend, Fast2SMS, Meta/Twilio WhatsApp, FCM | OTP verification & live SOS alerts |
+| **Notifications** | Brevo / Google Apps Script HTTPS Webhook / Resend / SMTP, Twilio / Fast2SMS, Meta & Twilio WhatsApp, FCM | Dual OTP verification & concurrent SOS alerts (mobile OTP logs to Render logs when SMS is unconfigured) |
 | **Security & Privacy** | Argon2id password hashing, JWT rotation, SHA-256 hashed `/t/{token}` links | India DPDP Act 2023 aligned |
 
 ---
@@ -154,14 +156,14 @@ cd ../mobile_volunteer && flutter pub get && flutter run
 
 ## Automated Testing & CI/CD
 
-### Backend Tests (Pytest — 17 Passing Tests)
+### Backend Tests (Pytest — 18 Passing Tests)
 
 ```bash
 cd apps/api
 pytest tests -v
 ```
 
-Covers authentication & age gating (`test_auth.py`), emergency contacts limits (`test_contacts.py`), atomic SOS lifecycle & token revocation (`test_emergency.py`), volunteer radar (`test_volunteer_dashboard.py`), session rotation & password reset (`test_sessions_and_reset.py`), verification (`test_verification.py`), security checks (`test_security.py`), and DPDP compliance export/erasure (`test_compliance_and_abuse.py`).
+Covers authentication & age gating (`test_auth.py`), emergency contacts limits (`test_contacts.py`), atomic SOS lifecycle, token revocation & concurrent SOS webhook email dispatch under SMS failure (`test_emergency.py`), volunteer radar (`test_volunteer_dashboard.py`), session rotation & password reset (`test_sessions_and_reset.py`), verification (`test_verification.py`), security checks (`test_security.py`), and DPDP compliance export/erasure (`test_compliance_and_abuse.py`).
 
 ### Web Production Build
 

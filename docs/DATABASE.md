@@ -156,7 +156,7 @@ Delivery audit records for SMS, WhatsApp, Email, and Push notifications.
 - `incident_id` (UUID, FK -> `emergency_incidents.id` ON DELETE CASCADE)
 - `channel` (VARCHAR(20): `sms`, `whatsapp`, `email`, `fcm`)
 - `recipient` (VARCHAR(255))
-- `status` (VARCHAR(30): `pending`, `sent`, `delivered`, `failed`)
+- `status` (VARCHAR(30): `pending`, `sent`, `delivered`, `failed`, `unconfigured`)
 - `provider_name` (VARCHAR(50))
 - `provider_message_id` (VARCHAR(255), Nullable)
 - `error_message` (TEXT, Nullable)

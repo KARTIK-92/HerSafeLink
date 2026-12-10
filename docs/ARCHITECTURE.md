@@ -39,12 +39,12 @@ The platform consists of three connected application tiers and a high-performanc
 ┌─────────────────────────┐  ┌───────────────────────────┐
 │     DATA & CACHING      │  │    NOTIFICATION ENGINE    │
 │                         │  │                           │
-│  - PostgreSQL 16 +      │  │  - Push (Firebase FCM)    │
-│    PostGIS 3.4 (Spatial)│  │  - SMS (DLT/MSG91/Twilio) │
-│  - Redis 7.2 (Pub/Sub & │  │  - WhatsApp Business API  │
-│    Rate Limiting Cache) │  │  - Transactional Email    │
-│  - S3 / MinIO (Secure   │  │    (SMTP/Resend)          │
-│    Private Documents)   │  │                           │
+│  - PostgreSQL +         │  │  - Push (Firebase FCM)    │
+│    PostGIS-ready schema │  │  - Email (Brevo HTTPS /   │
+│  - Redis (Pub/Sub &     │  │    Webhook / Resend / SMTP│
+│    Rate Limiting Cache) │  │  - SMS (Twilio / Fast2SMS)│
+│  - S3 / R2 / Local      │  │  - WhatsApp (Meta Cloud / │
+│    Private Documents    │  │    Twilio / Webhook)      │
 └─────────────────────────┘  └───────────────────────────┘
 ```
 
@@ -65,19 +65,18 @@ The platform consists of three connected application tiers and a high-performanc
          ├── Creates EmergencyIncident record (Status: ACTIVE)
          └── Publishes IncidentCreated event to Redis
          │
-         ├──► [Emergency Contacts Notification Worker]
-         │        ├── Look up up to 3 verified emergency contacts
-         │        ├── Format secure URL: https://hersafelink.app/t/{opaque_token}
-         │        └── Dispatch SMS, WhatsApp, & Email in parallel (non-blocking)
+         ├──► [Emergency Contacts Concurrent Dispatch]
+         │        ├── Look up up to 3 active emergency contacts
+         │        ├── Format secure URL: https://hersafelink.vercel.app/t/{opaque_token}
+         │        └── Dispatch Email, SMS, & WhatsApp concurrently via asyncio.gather
+         │            (including woman's name, situation note, live link & map pin)
          │
-         ├──► [Volunteer Proximity Discovery Worker (PostGIS)]
-         │        ├── ST_DWithin search for verified, available volunteers (1 km radius)
-         │        ├── Filter: last location update < 5 mins old, not suspended
-         │        ├── Order by ST_Distance, take nearest 15 candidates
-         │        ├── If count < 3, auto-expand search radius to 2 km once
-         │        └── Send generic FCM push notification:
-         │            "Emergency nearby (~450m). Tap to view and accept."
-         │            (NOTE: Zero PII or precise location revealed at this stage!)
+         ├──► [Volunteer Proximity Discovery]
+         │        ├── Haversine distance scan across active volunteers (1 km default)
+         │        ├── Prioritizes recent location updates, falling back cleanly if sparse
+         │        ├── Expands to 2 km if fewer than 3 candidates found nearby
+         │        ├── Sends generic push alert & triggers persistent Android alert banner
+         │        └── (Zero victim PII or exact coordinates shown until Accepted)
          │
          └──► [Live Location Streaming]
                   Woman app streams coordinates every 3-5 seconds via POST /sos/location
@@ -121,5 +120,5 @@ The platform consists of three connected application tiers and a high-performanc
 ## 4. Scalability & Fault Tolerance
 
 - **Async Concurrency**: FastAPI async endpoints handle thousands of concurrent location pings per second.
-- **Independent Notification Resiliency**: SMS provider failure does not interrupt WhatsApp or Email delivery.
-- **Fallback Safe SOS**: If network fails during SOS activation on mobile, the application offers an immediate fallback to open the native OS SMS app with pre-filled distress coordinates directed to the user's primary emergency contact.
+- **Independent Notification Resiliency**: SMS or WhatsApp provider errors run isolated in `asyncio.gather` and never block or delay Email delivery (`EMAIL_WEBHOOK_URL` / Brevo / Resend).
+- **One-Tap Client Sharing Fallback**: Even after SOS triggers, the Women app preserves one-tap **Share Live Tracking Link** (clipboard copy), **WhatsApp Family**, and **SMS Family** (via system composer without requiring `SEND_SMS`).

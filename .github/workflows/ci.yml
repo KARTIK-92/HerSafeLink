@@ -61,7 +61,7 @@ jobs:
           npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
-          NEXT_PUBLIC_API_URL: https://api.safelink.org/api/v1
+          NEXT_PUBLIC_API_URL: https://safelink-api-zuiu.onrender.com/api/v1
 
   check-mobile:
     name: Flutter & Dart Integrity

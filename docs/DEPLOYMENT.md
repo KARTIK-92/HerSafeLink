@@ -1,63 +1,58 @@
 # HerSafeLink — Deployment Guide
 
-HerSafeLink services are decoupled for independent scaling and resilient high-availability hosting.
+HerSafeLink services are decoupled for independent scaling, low-cost cloud hosting, and automated Android APK distribution.
 
 ---
 
-## 1. Production Architecture Topology
+## 1. Live Production Architecture Topology
 
-- **Web Frontend**: Vercel (Next.js 14+ Edge/Node runtime)
-- **API Backend**: Render / Railway / AWS ECS Fargate (FastAPI with Uvicorn / Gunicorn workers)
-- **Database**: Managed PostgreSQL 16 with PostGIS extension (e.g. Supabase, AWS RDS, Neon, or Railway)
-- **Cache & Pub/Sub**: Managed Redis (e.g. Upstash, AWS ElastiCache, or Redis Cloud)
-- **Object Storage**: AWS S3 or Cloudflare R2 (Private bucket with pre-signed URL access)
-- **Push Notification Gateway**: Firebase Cloud Messaging (FCM HTTP v1 API)
+- **Web Portal**: Vercel (`https://hersafelink.vercel.app`) — Next.js 14 App Router (`NEXT_PUBLIC_API_URL` pointing to the FastAPI backend).
+- **Backend API**: Render (`https://safelink-api-zuiu.onrender.com`) — FastAPI + Async SQLAlchemy (`app.main:app`).
+- **Database**: Supabase PostgreSQL (`postgresql+asyncpg://...` async driver & `postgresql://...` sync driver).
+- **Cache / Ephemeral Store**: Upstash Redis or in-memory OTP fallback when local/dev.
+- **Object Storage**: Local storage in dev or S3/Cloudflare R2 (`STORAGE_PROVIDER=s3`) with private pre-signed URLs.
+- **Android APK Release Pipeline**: GitHub Actions (`.github/workflows/build-apk.yml`) compiling release-signed APKs via `scripts/build_mobile_apks.py` directly into `apps/web/public/downloads/`.
 
 ---
 
-## 2. Environment Configuration
-
-Ensure the following variables are configured in production secrets managers:
+## 2. Backend Environment Variables (Render / Production)
 
 | Variable | Description | Example / Note |
 | :--- | :--- | :--- |
 | `ENVIRONMENT` | Deployment environment | `production` |
-| `SECRET_KEY` | 256-bit cryptographically secure string | `openssl rand -hex 32` |
-| `DATABASE_URL` | Async PostgreSQL + PostGIS connection | `postgresql+asyncpg://...` |
-| `DATABASE_URL_SYNC` | Synchronous connection for Alembic | `postgresql://...` |
-| `REDIS_URL` | Redis connection URL | `rediss://...` (TLS enabled) |
-| `S3_ENDPOINT_URL` | S3 or Cloudflare R2 endpoint | `https://s3.ap-south-1.amazonaws.com` |
-| `S3_ACCESS_KEY` | S3 IAM user key | Encrypted secret |
-| `S3_SECRET_KEY` | S3 IAM user secret | Encrypted secret |
-| `S3_BUCKET_NAME` | Private bucket name | `safelink-kyc-production` |
-| `FCM_CREDENTIALS_JSON` | Firebase service account key | Stringified JSON |
+| `DEBUG` | Disable verbose stack traces | `False` |
+| `SECRET_KEY` | Cryptographic JWT signing key | 64-char hex string |
+| `FRONTEND_URL` | Deployed Next.js URL | `https://hersafelink.vercel.app` |
+| `API_BASE_URL` | Public FastAPI URL | `https://safelink-api-zuiu.onrender.com` |
+| `EMERGENCY_TRACKING_BASE_URL` | Base URL for `/t/{token}` links | `https://hersafelink.vercel.app/t` |
+| `DATABASE_URL` | Async PostgreSQL connection | `postgresql+asyncpg://...` |
+| `DATABASE_URL_SYNC` | Sync PostgreSQL URL for table sync/Alembic | `postgresql://...` |
+| `EMAIL_WEBHOOK_URL` | **Recommended on Render Free Tier**: HTTPS Port 443 bridge (e.g. Google Apps Script Web App) | `https://script.google.com/macros/s/.../exec` |
+| `BREVO_API_KEY` / `BREVO_SENDER_EMAIL` | Optional Brevo HTTPS email API (Port 443) | 300 free emails/day |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Optional Resend API (requires verified domain for external recipients) | `re_...` |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` | Standard SMTP fallback (note: Render Free Tier blocks ports `25`, `465`, `587`) | `smtp.gmail.com` |
+| `FAST2SMS_API_KEY` / `TWILIO_*` | SMS & WhatsApp gateways | Optional |
+| `FCM_SERVICE_ACCOUNT_JSON` / `FCM_SERVER_KEY` | Firebase Cloud Messaging push notifications | Optional |
+
+> **Render Free Tier Email Note**: Outbound SMTP ports (`25`, `465`, `587`) are blocked on Render Free Tier. Configuring `EMAIL_WEBHOOK_URL` (Google Apps Script Web App accepting JSON `{"to", "subject", "html"}` over HTTPS Port 443) or `BREVO_API_KEY` guarantees reliable delivery for both **Email OTP verification** and **SOS contact alert emails**.
 
 ---
 
-## 3. Database Migration
+## 3. Database & Schema Initialization
 
-Run Alembic migrations before launching updated containers:
-```bash
-alembic upgrade head
-```
+On API startup (`apps/api/app/main.py`), SQLAlchemy creates missing tables via `Base.metadata.create_all`. For schema alterations on existing databases, run Alembic migrations (`alembic upgrade head`) with `DATABASE_URL_SYNC`.
 
 ---
 
-## 4. Mobile Applications Build
+## 4. Mobile Applications Build & Signing
 
-### Android (APK & AAB)
-```bash
-cd apps/mobile_women
-flutter build appbundle --release
-cd ../mobile_volunteer
-flutter build appbundle --release
-```
+### Automated CI Build (Recommended)
+Pushing changes to `apps/mobile_women/**`, `apps/mobile_volunteer/**`, `packages/shared_dart/**`, or `scripts/build_mobile_apks.py` automatically triggers `.github/workflows/build-apk.yml`, which:
+1. Installs Flutter `3.22.x` & Java 17 and runs `scripts/build_mobile_apks.py`.
+2. Applies `scripts/generate_app_icons.py` adaptive launcher icons & Android release keystore signing (`apps/web/public/downloads/hersafelink-women.apk` and `hersafelink-volunteer.apk`).
+3. Uploads build logs & APKs as GitHub Actions artifacts and commits updated APKs to `apps/web/public/downloads/`.
 
-### iOS (IPA)
+### Local Release Build
 ```bash
-cd apps/mobile_women
-flutter build ipa --release
-cd ../mobile_volunteer
-flutter build ipa --release
+python scripts/build_mobile_apks.py
 ```
-*(Requires macOS host with Xcode and Apple Developer signing provisioning profile).*
