@@ -197,8 +197,8 @@ export default function WomenDashboardPage() {
     setActionLoading(true);
     setError(null);
     try {
-      await apiRequest("/users/me/delete", {
-        method: "POST",
+      await apiRequest("/users/me", {
+        method: "DELETE",
         body: JSON.stringify({
           password: deletePassword,
           confirmation: true,
@@ -206,10 +206,11 @@ export default function WomenDashboardPage() {
         }),
       });
       localStorage.clear();
-      alert("Your account has been deactivated and scheduled for deletion.");
+      alert("Your account has been permanently deleted.");
       router.push("/");
     } catch (err: any) {
       setError(err.message || "Account deletion failed. Verify password.");
+      setShowDeleteAccountModal(false);
       setActionLoading(false);
     }
   };
